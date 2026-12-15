@@ -3,10 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
-import { useGoogleLogin } from '@react-oauth/google';
 
 import { handleLoginCallback } from '@/lib/auth';
-import { toast } from 'react-hot-toast';
 
 export default function CustomerLoginPage() {
   const [email, setEmail] = useState('');
@@ -52,37 +50,6 @@ export default function CustomerLoginPage() {
       setIsLoading(false);
     }
   };
-
-  const handleGoogleSuccess = async (tokenResponse: any) => {
-    setIsLoading(true);
-    try {
-      // [SEC-01 FIX] Route through Next.js proxy
-      const response = await fetch('/api/proxy/auth/google-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: tokenResponse.access_token }),
-      });
-      const data = await response.json();
-      if (response.ok) {
-        // [SEC-01/SEC-03 FIX] Same HttpOnly approach for Google OAuth
-        const { redirectUrl } = await handleLoginCallback(data);
-        window.location.href = redirectUrl;
-      } else {
-        setErrorMsg(data.message || 'Google Login Failed');
-      }
-    } catch {
-       setErrorMsg('ไม่สามารถเชื่อมต่อกับระบบได้');
-    } finally {
-       setIsLoading(false);
-    }
-  };
-
-  const loginWithGoogle = useGoogleLogin({
-    onSuccess: handleGoogleSuccess,
-    onError: () => setErrorMsg('Google Login Error'),
-  });
-
-
 
   return (
     <div className="sp-auth-wrap">
@@ -145,29 +112,11 @@ export default function CustomerLoginPage() {
               className="sp-btn-brand sp-btn-full"
               style={{ marginTop: '0.5rem', padding: '0.875rem' }}
             >
-              {isLoading ? <span className="sp-spinner" /> : <>เข้าสู่ระบบด้วยอีเมล <ArrowRight size={16} /></>}
+              {isLoading ? <span className="sp-spinner" /> : <>เข้าสู่ระบบ <ArrowRight size={16} /></>}
             </button>
           </form>
 
-          <div style={{ display: 'flex', alignItems: 'center', margin: '1.5rem 0' }}>
-            <div style={{ flex: 1, height: '1px', background: 'var(--n-200)' }}></div>
-            <span style={{ padding: '0 0.75rem', fontSize: '0.75rem', color: 'var(--n-400)' }} className="sp-caps">หรือเข้าสู่ระบบด้วย</span>
-            <div style={{ flex: 1, height: '1px', background: 'var(--n-200)' }}></div>
-          </div>
-
-          <div style={{ marginBottom: '1.5rem' }}>
-             <button onClick={() => loginWithGoogle()} className="sp-btn-ghost sp-btn-full" style={{ border: '1px solid var(--n-200)', color: 'var(--n-700)', padding: '0.75rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }} title="Google">
-               <svg width="20" height="20" viewBox="0 0 48 48">
-                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-               </svg>
-               เข้าสู่ระบบด้วย Google
-             </button>
-          </div>
-
-          <div className="sp-animate-d3">
+          <div className="sp-animate-d3" style={{ marginTop: '1.5rem' }}>
             <p style={{ fontSize: '0.875rem', color: 'var(--n-500)' }}>
               ยังไม่มีบัญชี?{' '}
               <Link href="/register" className="sp-link">สมัครสมาชิก</Link>

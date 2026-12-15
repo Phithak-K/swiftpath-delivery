@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Kanit } from "next/font/google";
 import "./globals.css";
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import FCMProvider from '../components/FCMProvider';
 import { Toaster } from 'react-hot-toast';
 import { getSiteUrl } from '../lib/site-url';
@@ -25,10 +24,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const googleClientId =
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-    '456274657445-gb432ik6usphgpdlmt2grt0cna9sboev.apps.googleusercontent.com';
-
   return (
     <html
       lang="th"
@@ -50,11 +45,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-body" suppressHydrationWarning>
-        <GoogleOAuthProvider clientId={googleClientId}>
-          <FCMProvider>
-            <RouteTransition>{children}</RouteTransition>
-          </FCMProvider>
-        </GoogleOAuthProvider>
+        <FCMProvider>
+          <RouteTransition>{children}</RouteTransition>
+        </FCMProvider>
         <Toaster
           position="top-center"
           reverseOrder={false}
