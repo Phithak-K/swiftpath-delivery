@@ -18,7 +18,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateCustomerInfoDto } from './dto/update-customer-info.dto';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('orders')
 export class OrdersController {
@@ -156,7 +156,6 @@ export class OrdersController {
   }
 
   // ✅ SEC: Public Tracking — Rate Limited 10 ครั้ง/นาที/IP เพื่อป้องกัน Brute-force Tracking ID
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Get('track/:trackingNumber')
   getPublicOrderTracking(@Param('trackingNumber') trackingNumber: string) {
@@ -340,7 +339,6 @@ export class OrdersController {
   }
 
   // ✅ SME Feature: ค้นหาประวัติออเดอร์ด้วยเบอร์โทรผู้รับ (Public, Rate-limited)
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Get('track-by-phone/:phone')
   getOrdersByPhone(@Param('phone') phone: string) {

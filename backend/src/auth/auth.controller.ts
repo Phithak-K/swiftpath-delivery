@@ -8,7 +8,7 @@ import {
   Req,
   Patch,
 } from '@nestjs/common';
-import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -20,23 +20,24 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   // 1. สมัครสมาชิกแบบปกติ (Email/Password)
-  // [H-03] FIX: เพิ่ม Rate Limit ป้องกัน spam สมัครบัญชี
-  @UseGuards(ThrottlerGuard)
+  // [H-03] FIX: เพิ่ม Rate Limit ป้องกัน spam สมัครบัญชีและสแปมอีเมล OTP
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('register')
   async register(@Body() registerDto: RegisterDto) {
     return this.authService.register(registerDto);
   }
 
   // 2. ยืนยันรหัส OTP จากอีเมล (แก้ไข Path ให้ตรงกับ Frontend)
-  @UseGuards(ThrottlerGuard) // ✅ ป้องกัน Brute Force แบบถี่ๆ
+  // ✅ ป้องกัน Brute Force OTP 6 หลัก
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('verify-otp')
   @HttpCode(HttpStatus.OK)
   async verifyOtp(@Body() body: { email: string; otp: string }) {
     return this.authService.verifyOtp(body.email, body.otp);
   }
 
-  // 🆕 ส่ง OTP ใหม่
-  @UseGuards(ThrottlerGuard)
+  // 🆕 ส่ง OTP ใหม่ (จำกัด 3 ครั้ง/นาที ป้องกันสแปมโควตา SMTP)
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @Post('resend-otp')
   @HttpCode(HttpStatus.OK)
   async resendOtp(@Body() body: { email: string }) {
@@ -44,14 +45,14 @@ export class AuthController {
   }
 
   // --- 🆕 ระบบ Forgot Password / Reset Password ---
-  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() body: { email: string }) {
     return this.authService.forgotPassword(body.email);
   }
 
-  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   async resetPassword(
@@ -81,7 +82,6 @@ export class AuthController {
   // [SEC-02 FIX] Strict Rate Limit on Login — especially important for Admin credentials.
   // 5 attempts / 60 seconds is the security baseline for password endpoints.
   // The Global ThrottlerGuard allows 100 req/min, which is insufficient for login.
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -92,7 +92,6 @@ export class AuthController {
   // --- 🆕 ส่วนสำหรับ Social Login & Firebase ---
 
   // ✅ HIGH-03 FIX: เพิ่ม Rate Limit บน Social Login — ป้องกัน Account Enumeration
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @Post('google-login')
   @HttpCode(HttpStatus.OK)
@@ -100,7 +99,6 @@ export class AuthController {
     return this.authService.googleLogin(body.token);
   }
 
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @Post('facebook-login')
   @HttpCode(HttpStatus.OK)
@@ -108,7 +106,6 @@ export class AuthController {
     return this.authService.facebookLogin(body.token);
   }
 
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @Post('line-login')
   @HttpCode(HttpStatus.OK)
@@ -118,7 +115,6 @@ export class AuthController {
 
   // 5. ยืนยัน OTP จากโทรศัพท์ผ่าน Firebase
   // [SEC-FIX] เพิ่ม Rate Limit ป้องกัน Brute-Force บน Firebase Phone Auth — จำกัดสูงสุด 5 ครั้งต่อนาที
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('verify-phone-otp')
   @HttpCode(HttpStatus.OK)

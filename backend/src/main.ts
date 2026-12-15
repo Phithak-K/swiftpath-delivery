@@ -1,17 +1,25 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import * as express from 'express';
+import { createSecurityLoggerMiddleware } from './common/security-logger.middleware';
 
 async function bootstrap() {
   // [ARC-01 FIX] Disable NestJS's built-in bodyParser so we can register
   // our own with the correct 10MB limit BEFORE any other middleware runs.
   // Without bodyParser: false, the default 100KB parser runs first and
   // the subsequent app.use(express.json({ limit: '10mb' })) has no effect.
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     rawBody: true,
     bodyParser: false, // ← CRITICAL: disable built-in parser first
   });
+
+  // Trust the first reverse proxy hop (Render / Vercel) so rate limiting uses the real client IP
+  app.set('trust proxy', 1);
+
+  // Log structured access & security events (429/401/403/5xx) to stdout/Render Logs without touching DB
+  app.use(createSecurityLoggerMiddleware());
 
   // Now register Express body parsers with the desired 10MB limit
   app.use(express.json({ limit: '10mb' }));
