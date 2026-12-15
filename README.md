@@ -13,7 +13,7 @@
 **ปัญหา (The Problem):** ร้านค้า SME หลายแห่ง (เช่น ร้านวัสดุก่อสร้าง, ร้านเฟอร์นิเจอร์, ร้านส่งวัตถุดิบขนาดใหญ่) มีรถกระบะและพนักงานส่งของเป็นของตัวเอง แต่ยังคงจัดการออเดอร์ด้วย "กระดาษบิล" และ "โทรศัพท์ตามตัวคนขับ" ทำให้ลูกค้าไม่สามารถติดตามสถานะสินค้าได้ และร้านค้าไม่มีข้อมูลเชิงสถิติเพื่อบริหารยอดขาย
 
 **ทางออก (The Solution - SwiftPath):** แพลตฟอร์ม B2B SaaS ที่ช่วยให้ร้านค้าสามารถเปลี่ยนผ่านสู่ระบบดิจิทัลได้อย่างสมบูรณ์แบบ โดยมีจุดเด่นที่แตกต่างจากแอป Food Delivery ทั่วไปคือ:
-1. **In-house Fleet Management:** คนขับเป็นพนักงานของร้านค้าเอง ร้านค้าสามารถ "มอบหมายงาน (Assign)" ให้คนขับแบบเจาะจงได้โดยตรง ไม่ใช่ระบบไรเดอร์อิสระ (Freelance Radar)
+1. **In-house Fleet Management:** คนขับเป็นพนักงานของร้านค้าเอง รองรับทั้งการที่ร้านค้า "มอบหมายงาน (Assign)" ให้คนขับแบบเจาะจง และการให้พนักงานขับรถในสังกัดกดรับงานจากคิวงานของร้านได้โดยตรง
 2. **Multi-item Catalog:** ร้านค้าสามารถสร้างฐานข้อมูลสินค้า (Catalog) และเปิดบิล 1 ใบที่มีสินค้าหลายรายการได้
 3. **Public Tracking:** ลูกค้าของร้าน (Customer) ไม่จำเป็นต้องสมัครสมาชิกในระบบ ก็สามารถเช็คสถานะรถส่งของและเวลาถึงโดยประมาณ (ETA) ได้ผ่านลิงก์ Tracking ทันที
 
@@ -66,7 +66,7 @@ sequenceDiagram
 **ชั้น Frontend (UI & Gateway)**
 - **Framework:** Next.js (App Router v16) จัดการ Routing แยกตามซับโดเมนผ่าน Edge Proxy (`proxy.ts`)
 - **Language:** TypeScript 
-- **Styling:** Tailwind CSS + Vanilla CSS Token System (Zero-inline-styles, Glassmorphism, Modern UI)
+- **Styling:** Tailwind CSS + CSS Design Token System (`globals.css`, คลาสกลาง `.sp-*` / `.adm-*` และรองรับ Dark Mode ฝั่งคนขับ)
 - **Data Fetching & Cache:** SWR (`swr`) สำหรับ Real-time caching, Local mutation และ Background revalidation
 - **Real-time:** Socket.io-client สำหรับอัปเดต GPS คนขับบนแผนที่สดๆ พร้อม Connection State Management
 - **Visualization:** Recharts สำหรับ Dashboard สถิติร้านค้า
@@ -76,10 +76,10 @@ sequenceDiagram
 - **Framework:** NestJS (Node.js) สถาปัตยกรรม Module-based & Event-Driven Architecture
 - **Event Bus:** `@nestjs/event-emitter` (`EventEmitter2`) สำหรับ Decoupled Domain Events
 - **Database:** PostgreSQL (Supabase Cloud ในระบบ Production และ Docker Container สำหรับเครื่องพัฒนา) บริหารด้วย Prisma ORM
-- **Security:** Passport.js (JWT), OTP Authentication, NestJS Throttler ป้องกัน Brute-force
-- **Real-Time:** Socket.io Gateway สำหรับ Tracking พร้อม Dedicated Event Listeners
-- **Storage:** Data URI / SVG (Mock POD) สำหรับจำลองการส่งรูปหลักฐานรวดเร็ว (Demo-Ready) หรือต่อยอดเป็น Firebase Storage ได้ในอนาคต
-- **Deployment:** Render Web Service (โฮสต์ NestJS API พร้อม CORS Whitelist และ WebSocket Origin Verification)
+- **Security:** Passport.js (JWT), Email OTP Authentication, Global Rate Limiting (`APP_GUARD` + `trust proxy`), Structured Security Logger (`429/401/403`)
+- **Real-Time:** Socket.io Gateway สำหรับ Tracking พร้อม Dedicated Event Listeners และตรวจสอบสิทธิ์เจ้าของงาน
+- **Storage:** Data URI / SVG (Mock POD) สำหรับจำลองการส่งรูปหลักฐานรวดเร็ว (Demo-Ready) หรือต่อยอดเป็น Cloud Storage ได้ในอนาคต
+- **Deployment:** Render Web Service (โฮสต์ NestJS API พร้อม `GET /health` Cached DB Check และ WebSocket Auth/Range Verification)
 
 ---
 
@@ -93,8 +93,8 @@ sequenceDiagram
 ### 4.2 ระบบ Smart Soft Delete สำหรับ Catalog สินค้า
 เพื่อป้องกันข้อผิดพลาดทางบัญชี หากร้านค้ากดลบสินค้าที่ "เคยขายและมีประวัติอยู่ในบิลเก่า" ระบบจะสลับไปใช้ **Soft Delete** (`isActive: false`) แทนการลบทิ้งถาวร เพื่อรักษายอดขายในหน้ารายงาน (Analytics Dashboard) ให้คงเดิม แต่ซ่อนสินค้าออกจากหน้าสร้างออเดอร์ใหม่
 
-### 4.3 Real-time Public Tracking พร้อมการป้องกัน Rate Limit
-ลูกค้าสามารถติดตามสถานะด้วย Tracking Number (เช่น `SP1A2B3C4D5E`) ระบบถูกป้องกันด้วย `@Throttle({ default: { limit: 10, ttl: 60000 } })` ป้องกันการยิงเดาสุ่มหมายเลข (Brute-force Enumeration) นอกจากนี้ยังมีการทำ Fuzzy Lat/Lng ลดความแม่นยำของพิกัดเพื่อความเป็นส่วนตัว
+### 4.3 Real-time Public Tracking พร้อมระบบ Rate Limit หลายระดับ
+ลูกค้าสามารถติดตามสถานะด้วย Tracking Number (เช่น `SP1A2B3C4D5E`) ระบบถูกป้องกันด้วย Global Rate Limit (`100 req/min` ผ่าน `APP_GUARD` + `trust proxy` พร้อม `skipIf` ข้าม WebSocket) และกำหนดโควต้าเข้มเฉพาะจุด เช่น `GET /orders/track/:trackingNumber` (`10 req/min`), `GET /orders/track-by-phone/:phone` (`5 req/min`), `POST /auth/login` / `register` / `verify-otp` / `reset-password` (`5 req/min`) และ `POST /auth/forgot-password` / `resend-otp` (`3 req/min`) พร้อมปัดพิกัดสาธารณะเหลือทศนิยม 2 ตำแหน่ง (~1 km) เพื่อความเป็นส่วนตัว
 
 ### 4.4 Optimistic Concurrency Control (OCC)
 สำหรับป้องกัน Race Condition ในการอัปเดตข้อมูลทางการเงินของร้านค้า ใช้กลไกฟิลด์ `version` ใน Prisma เพื่อทำ Atomic Update ยืนยันว่า Data Consistency จะไม่พังเมื่อมีการ Request เข้ามาพร้อมกัน (เช่น การคำนวณยอดขายสรุปสิ้นวัน)
@@ -126,9 +126,15 @@ sequenceDiagram
 - **Pickup Guard:** ไรเดอร์ไม่สามารถกดเปิดแชร์ตำแหน่ง Real GPS หรือเริ่มเดโม่จำลองการส่งสินค้าได้ หากยังไม่กดยืนยันการรับพัสดุจากร้านค้า (`PICKED_UP`) ป้องกันการส่งพิกัดผิดลำดับสถานะ
 - **Auto-Transition & Auto-Mock POD:** เมื่อเข้าสู่สถานะ `PICKED_UP` แล้วเริ่มกด Demo ระบบจะปรับสถานะเข้าสู่ `SHIPPING` ให้อัตโนมัติ และเมื่อจำลองการวิ่งไปถึงจุดหมายปลายทาง ระบบจะแนบรูปถ่ายหลักฐานการจัดส่งจำลอง (Mock POD) และพิกัดส่งมอบให้อัตโนมัติทันที ปลดล็อกปุ่ม **"ปิดเสร็จสิ้นงานส่ง"** ให้กดส่งงานต่อได้ทันทีโดยไม่เกิด Deadlock
 
-### 4.12 Zero-Inline-Styles และ SWR Real-Time Data Caching — v2
-- **Zero-Inline-Styles:** ยกเลิกการใช้ Inline Styles ทั้งหมดในทุกพอร์ทัล (Admin, Merchant, Driver, Customer Tracking) โดยเปลี่ยนมาใช้ Design Tokens ใน `globals.css` และคลาส `.adm-*` เพื่อให้ดีไซน์มีความสม่ำเสมอ โหลดเร็วขึ้น และไม่มี Layout Shift
+### 4.12 CSS Design Tokens และ SWR Real-Time Data Caching — v2
+- **CSS Design Tokens:** รวบรวมตัวแปรธีมสีและคลาสกลาง (`.sp-*`, `.adm-*`) ไว้ใน `globals.css` พร้อมรองรับโหมดสว่าง/มืดฝั่งพนักงานขับรถ เพื่อให้ดีไซน์สม่ำเสมอทุกพอร์ทัล
 - **SWR Caching:** ใช้ `useSWR` ในการจัดการแคชข้อมูลหน้าบ้าน ช่วยให้หน้าเว็บแสดงผลข้อมูลเดิมได้ทันทีโดยไม่ต้องรอโหลดหมุน และทำ Background Revalidation ร่วมกับการดักฟัง Socket Events เพื่อ Mutate แคชทันทีเมื่อมีข้อมูลใหม่เข้ามา
+
+### 4.13 Security Hardening, Health Check, Route Optimization และ Automated Testing
+- **Structured Security Logger (`security-logger.middleware.ts`):** บันทึก `[ACCESS]` และเหตุการณ์ผิดปกติ `[SECURITY][429/401/403]` / `[SERVER_ERROR][5xx]` ลง stdout/Render Logs พร้อม IP จริงจาก `trust proxy`, ตัด Query String, ป้องกัน Log Injection และไม่บันทึกข้อมูลลับ (`password`, `token`, `OTP`) โดยไม่เขียนลงฐานข้อมูลเพื่อหลีกเลี่ยง Log Amplification
+- **Cached Health Check (`GET /health`):** ตรวจสอบสถานะการเชื่อมต่อ PostgreSQL (`SELECT 1`, Timeout 5s) พร้อม In-memory Cache 60 วินาที และ Rate Limit `15 req/min`
+- **Multi-drop Route Optimization & Export:** จัดลำดับจุดส่งมอบด้วยอัลกอริทึม Nearest Neighbor (Greedy TSP + Haversine) และรองรับการส่งออกรายงานคำสั่งซื้อเป็น **PDF (ฟอนต์ไทย Kanit)** และ **CSV**
+- **Automated Unit Testing & CI:** ชุดทดสอบหน่วยฝั่ง Backend ด้วย **Jest 22 ชุด / 200 กรณีทดสอบ** ครอบคลุม Auth/OTP, Orders/COD Settlement, Analytics, Export, Products, Upload, Stripe, Health Check และ Security Logger รันอัตโนมัติทุก Push ผ่าน GitHub Actions CI
 
 ---
 
@@ -151,9 +157,11 @@ sequenceDiagram
 cd backend
 npm install
 # สร้างไฟล์ .env โดยมี: DATABASE_URL, JWT_SECRET
+# (และสำหรับส่งอีเมล OTP / ลืมรหัสผ่าน: MAIL_HOST, MAIL_PORT=465, MAIL_USER, MAIL_PASS, MAIL_FROM_NAME, MAIL_FROM_EMAIL)
 npx prisma generate
 npx prisma db push
 npx prisma db seed
+npm test          # รัน Unit Tests ทั้งหมด (22 suites / 200 tests)
 npm run start:dev
 ```
 
