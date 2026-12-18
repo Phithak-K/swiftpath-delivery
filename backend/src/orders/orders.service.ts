@@ -158,9 +158,23 @@ export class OrdersService {
       const merchantLng = merchant?.lng || 100.5018;
 
       // 2. Check Weather for Surge Pricing and ETA Penalty
-      if (data.city) {
-        const city = data.city.trim();
-        const weatherData = await this.weatherService.getWeather(city);
+      const city = data.city?.trim() || '';
+      const hasCoords =
+        typeof data.lat === 'number' &&
+        typeof data.lng === 'number' &&
+        Number.isFinite(data.lat) &&
+        Number.isFinite(data.lng);
+      if (hasCoords || city) {
+        const weatherData =
+          hasCoords && typeof this.weatherService.getWeatherByCoords === 'function'
+            ? await this.weatherService.getWeatherByCoords(
+                data.lat!,
+                data.lng!,
+                city || undefined,
+              )
+            : city
+              ? await this.weatherService.getWeather(city)
+              : null;
         if (
           weatherData &&
           weatherData.weather &&
@@ -172,9 +186,10 @@ export class OrdersService {
             mainWeather === 'Thunderstorm' ||
             mainWeather === 'Drizzle'
           ) {
+            const areaLabel = city || weatherData.name || 'ปลายทาง';
             isRaining = true;
             finalTotalPrice = finalTotalPrice * 1.2;
-            weatherWarning = `คำเตือน: ตรวจพบฝนใน ${city} (เพิ่มค่าบริการ 20%, เวลาจัดส่งเพิ่มขึ้น)`;
+            weatherWarning = `คำเตือน: ตรวจพบฝนใน ${areaLabel} (เพิ่มค่าบริการ 20%, เวลาจัดส่งเพิ่มขึ้น)`;
             weatherLogMessage = `ตรวจพบสภาพอากาศ: ${mainWeather} ในพื้นที่ปลายทาง (ปรับราคาส่วนต่าง +20% & ETA +15 นาที)`;
           }
         }
