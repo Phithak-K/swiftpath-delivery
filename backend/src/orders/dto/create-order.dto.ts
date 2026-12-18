@@ -66,4 +66,8 @@ export class CreateOrderDto {
   @IsBoolean()
   @IsOptional()
   hasInsurance?: boolean;
+
+  @IsNumber()
+  @IsOptional()
+  driverId?: number;
 }

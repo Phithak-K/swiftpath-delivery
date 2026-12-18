@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   emptyItem,
+  MerchantDriver,
   OrderFormData,
   OrderItem,
   Product,
@@ -22,6 +23,7 @@ export default function CreateOrderPage() {
   const [weatherChecking, setWeatherChecking] = useState(false);
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [drivers, setDrivers] = useState<MerchantDriver[]>([]);
   const [items, setItems] = useState<OrderItem[]>([emptyItem()]);
 
   const [formData, setFormData] = useState<OrderFormData>({
@@ -32,32 +34,40 @@ export default function CreateOrderPage() {
     lat: '',
     lng: '',
     hasInsurance: false,
+    driverId: '',
   });
 
-  const fetchCatalog = useCallback(async () => {
+  const fetchInitialData = useCallback(async () => {
     try {
-      const res = await fetch('/api/proxy/products/my');
-      if (res.status === 401) {
+      const [catalogRes, driversRes] = await Promise.all([
+        fetch('/api/proxy/products/my'),
+        fetch('/api/proxy/users/my-drivers'),
+      ]);
+      if (catalogRes.status === 401 || driversRes.status === 401) {
         await clearSession();
         window.location.replace('/login');
         return;
       }
-      if (res.ok) setProducts((await res.json()) as Product[]);
-    } catch (e) { console.warn('Failed to load catalog (optional)', e); }
+      if (catalogRes.ok) setProducts((await catalogRes.json()) as Product[]);
+      if (driversRes.ok) {
+        const list = (await driversRes.json()) as MerchantDriver[];
+        setDrivers(Array.isArray(list) ? list : []);
+      }
+    } catch (e) { console.warn('Failed to load catalog/drivers (optional)', e); }
   }, []);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       if (!cancelled) {
-        await fetchCatalog();
+        await fetchInitialData();
       }
     };
     void load();
     return () => {
       cancelled = true;
     };
-  }, [fetchCatalog]);
+  }, [fetchInitialData]);
 
   // ── Item Management ──
   const addItem = () => setItems(prev => [...prev, emptyItem()]);
@@ -156,6 +166,7 @@ export default function CreateOrderPage() {
           lat: formData.lat ? parseFloat(formData.lat) : undefined,
           lng: formData.lng ? parseFloat(formData.lng) : undefined,
           hasInsurance: formData.hasInsurance,
+          driverId: formData.driverId ? Number(formData.driverId) : undefined,
         })
       });
 
@@ -163,7 +174,10 @@ export default function CreateOrderPage() {
         await clearSession();
         window.location.replace('/login');
       } else if (res.ok) {
-        toast.success('สร้างออเดอร์สำเร็จ!', { duration: 3000 });
+        toast.success(
+          formData.driverId ? 'สร้างออเดอร์และมอบหมายคนขับสำเร็จ!' : 'สร้างออเดอร์สำเร็จ!',
+          { duration: 3000 },
+        );
         router.push('/'); // กลับไปหน้า Dashboard ที่มีรายการออเดอร์
       } else {
         const err = (await res.json()) as { message?: string };
@@ -212,6 +226,7 @@ export default function CreateOrderPage() {
           {/* ── Section 3: Summary ── */}
           <OrderSummarySection
             items={items}
+            drivers={drivers}
             formData={formData}
             weatherData={weatherData}
             surgeAmount={surgeAmount}

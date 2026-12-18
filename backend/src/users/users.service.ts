@@ -7,7 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import * as bcrypt from 'bcrypt'; // [BUG-006 FIX] ป้องกัน Plain-text Password
-import { UserRole } from '@prisma/client';
+import { OrderStatus, UserRole } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -303,9 +303,9 @@ export class UsersService {
 
   // ==== ✅ SME Feature: Driver Management for Merchants ====
 
-  /** คืน list คนขับทั้งหมดที่สังกัดร้านค้านี้ */
+  /** คืน list คนขับทั้งหมดที่สังกัดร้านค้านี้ พร้อมจำนวนงานที่กำลังทำอยู่ */
   async getMyDrivers(merchantId: number) {
-    return this.prisma.driver.findMany({
+    const drivers = await this.prisma.driver.findMany({
       where: { merchantId },
       select: {
         id: true,
@@ -315,9 +315,29 @@ export class UsersService {
         vehicleType: true,
         isActive: true,
         isVerified: true,
+        _count: {
+          select: {
+            orders: {
+              where: {
+                status: {
+                  in: [
+                    OrderStatus.ACCEPTED,
+                    OrderStatus.PICKED_UP,
+                    OrderStatus.SHIPPING,
+                  ],
+                },
+              },
+            },
+          },
+        },
       },
       orderBy: { name: 'asc' },
     });
+
+    return drivers.map(({ _count, ...driver }) => ({
+      ...driver,
+      activeOrderCount: _count?.orders ?? 0,
+    }));
   }
 
   /** ผูก Driver เข้ากับร้านค้า (Driver ต้องยืนยันตัวตนแล้ว) */

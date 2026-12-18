@@ -1,10 +1,11 @@
 'use client';
 
-import { CheckCircle, CloudRain, Shield } from 'lucide-react';
-import { OrderFormData, OrderItem, WeatherData } from './types';
+import { CheckCircle, CloudRain, Shield, Truck } from 'lucide-react';
+import { MerchantDriver, OrderFormData, OrderItem, WeatherData } from './types';
 
 interface OrderSummarySectionProps {
   items: OrderItem[];
+  drivers: MerchantDriver[];
   formData: OrderFormData;
   weatherData: WeatherData | null;
   surgeAmount: number;
@@ -14,12 +15,15 @@ interface OrderSummarySectionProps {
 
 export default function OrderSummarySection({
   items,
+  drivers,
   formData,
   weatherData,
   surgeAmount,
   grandTotal,
   onChangeForm,
 }: OrderSummarySectionProps) {
+  const selectableDrivers = drivers.filter((d) => d.isVerified && d.isActive !== false);
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
       <div className="sp-card flex flex-col gap-4 bg-white">
@@ -35,6 +39,36 @@ export default function OrderSummarySection({
             <Shield size={14} className="text-[var(--brand-500)]" />
             SwiftPath Insurance (+฿50)
           </label>
+        </div>
+
+        <div className="sp-field pt-3 border-t border-[var(--n-150)]">
+          <label htmlFor="assign-driver" className="sp-label flex items-center gap-1.5">
+            <Truck size={13} className="text-[var(--brand-500)]" />
+            มอบหมายคนขับทันที (ไม่บังคับ)
+          </label>
+          <select
+            id="assign-driver"
+            value={formData.driverId}
+            onChange={(e) => onChangeForm({ ...formData, driverId: e.target.value })}
+            className="sp-input text-sm"
+          >
+            <option value="">ไม่ระบุ — ส่งเข้า Radar ให้คนขับในร้านกดรับเอง</option>
+            {selectableDrivers.map((d) => {
+              const activeCount = d.activeOrderCount ?? 0;
+              const loadLabel = activeCount > 0 ? `กำลังส่ง ${activeCount} งาน` : 'ว่าง';
+              const vehicle = [d.vehiclePlate, d.vehicleType].filter(Boolean).join(' · ');
+              return (
+                <option key={d.id} value={String(d.id)}>
+                  {d.name || `คนขับ #${d.id}`}{vehicle ? ` (${vehicle})` : ''} — {loadLabel}
+                </option>
+              );
+            })}
+          </select>
+          <p className="text-[0.72rem] text-[var(--n-500)] leading-snug">
+            {selectableDrivers.length === 0
+              ? 'ยังไม่มีคนขับที่ยืนยันตัวตนในร้าน ออเดอร์จะถูกส่งเข้า Radar อัตโนมัติ'
+              : 'หากเลือกคนขับ ระบบจะมอบหมายงานให้ทันที และคนขับยังคงรับงานพ่วงหลายจุดเพื่อจัดเส้นทางได้'}
+          </p>
         </div>
         {weatherData && (
           <div className={`p-3 rounded-lg text-[0.8rem] flex gap-2 ${weatherData.surge > 0 ? 'bg-[var(--warning-bg)] text-[var(--warning-text)]' : 'bg-[var(--success-bg)] text-[var(--success-text)]'}`}>

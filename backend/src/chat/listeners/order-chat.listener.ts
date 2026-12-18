@@ -24,7 +24,16 @@ export class OrderChatListener {
 
     if (!this.chatGateway?.server) return;
 
-    if (event.merchantId) {
+    // หากร้านค้ามอบหมายคนขับล่วงหน้าแล้ว (ACCEPTED / มี driverId) ไม่ต้องกระจายเข้า Radar
+    const orderPayload = event.order as
+      | { driverId?: number | null; status?: string }
+      | undefined;
+    const isPreAssigned =
+      Boolean(orderPayload?.driverId) ||
+      (Boolean(orderPayload?.status) &&
+        orderPayload?.status !== String(OrderStatus.PENDING));
+
+    if (event.merchantId && !isPreAssigned) {
       this.chatGateway.server
         .to(`merchant_${event.merchantId}_drivers`)
         .emit('new_available_order', {

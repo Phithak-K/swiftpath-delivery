@@ -69,6 +69,20 @@ describe('OrderChatListener', () => {
 
       expect(mockTo).not.toHaveBeenCalled();
     });
+
+    it('ไม่ควรกระจายเข้า Radar หากออเดอร์ถูกมอบหมายคนขับล่วงหน้าแล้ว (ACCEPTED)', () => {
+      const event = new OrderCreatedEvent({
+        id: 2,
+        trackingNumber: 'SP2222222222',
+        merchantId: 5,
+        driverId: 10,
+        status: OrderStatus.ACCEPTED,
+      });
+
+      listener.handleOrderCreated(event);
+
+      expect(mockTo).not.toHaveBeenCalled();
+    });
   });
 
   describe('handleOrderStatusUpdated()', () => {

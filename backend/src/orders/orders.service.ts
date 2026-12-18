@@ -9,7 +9,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { WeatherService } from '../weather/weather.service';
 import { MailerService } from '@nestjs-modules/mailer';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { ORDER_EVENTS, OrderCreatedEvent } from './events';
+import {
+  ORDER_EVENTS,
+  OrderCreatedEvent,
+  OrderStatusUpdatedEvent,
+} from './events';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateCustomerInfoDto } from './dto/update-customer-info.dto';
 import { OrderStatus, Prisma } from '@prisma/client';
@@ -224,12 +228,46 @@ export class OrdersService {
         }
       }
 
+      // 4.6 [SME Feature] Optional Pre-Assignment: ตรวจสอบคนขับที่ร้านเลือกไว้ตอนสร้างออเดอร์
+      let assignedDriver: {
+        id: number;
+        name: string | null;
+        vehiclePlate: string | null;
+      } | null = null;
+      if (data.driverId !== undefined && data.driverId !== null) {
+        const targetDriverId = Number(data.driverId);
+        if (!Number.isInteger(targetDriverId) || targetDriverId <= 0) {
+          throw new BadRequestException('รหัสคนขับไม่ถูกต้อง');
+        }
+        const driver = await this.prisma.driver.findUnique({
+          where: { id: targetDriverId },
+        });
+        if (!driver) {
+          throw new BadRequestException('ไม่พบข้อมูลคนขับที่เลือก');
+        }
+        if (driver.merchantId !== Number(merchantId)) {
+          throw new ForbiddenException('คนขับคนนี้ไม่ได้สังกัดร้านของคุณ');
+        }
+        if (!driver.isVerified) {
+          throw new BadRequestException('คนขับที่เลือกยังไม่ผ่านการยืนยันตัวตน');
+        }
+        if (driver.isActive === false) {
+          throw new BadRequestException('คนขับที่เลือกถูกระงับการใช้งานชั่วคราว');
+        }
+        assignedDriver = {
+          id: driver.id,
+          name: driver.name,
+          vehiclePlate: driver.vehiclePlate,
+        };
+      }
+
       // 5. Create Order, OrderItems & Logs in Atomic Transaction
       const newOrder = await this.prisma.$transaction(async (tx) => {
         const order = await tx.order.create({
           data: {
             merchantId: Number(merchantId),
             customerId: linkedCustomerId, // ผูกกับลูกค้าระบบอัตโนมัติ
+            driverId: assignedDriver ? assignedDriver.id : null,
             trackingNumber,
             productName: resolvedProductName,
             productDetail: data.productDetail || null,
@@ -250,7 +288,7 @@ export class OrdersService {
 
             lat: data.lat,
             lng: data.lng,
-            status: OrderStatus.PENDING,
+            status: assignedDriver ? OrderStatus.ACCEPTED : OrderStatus.PENDING,
           },
         });
 
@@ -297,19 +335,43 @@ export class OrdersService {
             },
           });
         }
+        if (assignedDriver) {
+          await tx.trackingLog.create({
+            data: {
+              orderId: order.id,
+              status: OrderStatus.ACCEPTED,
+              note: `ร้านค้ามอบหมายงานให้ ${assignedDriver.name || 'คนขับ'} (ทะเบียน: ${assignedDriver.vehiclePlate || '-'})`,
+              location: 'ระบบ SwiftPath (Automatic)',
+            },
+          });
+        }
         return order;
       });
 
-      this.notifyDrivers({
-        ...newOrder,
-        productName: newOrder.productName ?? 'หลายรายการ',
-      });
+      if (!assignedDriver) {
+        this.notifyDrivers({
+          ...newOrder,
+          productName: newOrder.productName ?? 'หลายรายการ',
+        });
+      }
 
       // ปล่อย Event เมื่อสร้างคำสั่งซื้อสำเร็จ (Event-Driven Architecture)
       this.eventEmitter.emit(
         ORDER_EVENTS.CREATED,
         new OrderCreatedEvent(newOrder),
       );
+
+      if (assignedDriver) {
+        this.eventEmitter.emit(
+          ORDER_EVENTS.STATUS_UPDATED,
+          new OrderStatusUpdatedEvent(
+            newOrder.id,
+            OrderStatus.ACCEPTED,
+            newOrder,
+            `ร้านค้ามอบหมายงานให้ ${assignedDriver.name || 'คนขับ'} (ทะเบียน: ${assignedDriver.vehiclePlate || '-'})`,
+          ),
+        );
+      }
 
       return newOrder;
     } catch (error: any) {

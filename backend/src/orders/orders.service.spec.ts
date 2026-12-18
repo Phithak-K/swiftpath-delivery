@@ -24,7 +24,8 @@ const mockPrismaService = {
     count: jest.fn(),
     aggregate: jest.fn(),
   },
-  customer: { updateMany: jest.fn() },
+  customer: { findUnique: jest.fn(), updateMany: jest.fn() },
+  orderItem: { createMany: jest.fn() },
   merchant: { findUnique: jest.fn(), update: jest.fn() },
   driver: { findMany: jest.fn(), update: jest.fn(), findUnique: jest.fn() },
   transaction: { create: jest.fn() },
@@ -394,6 +395,132 @@ describe('OrdersService', () => {
       // ต้องถูก round ให้เหลือ 2 ตำแหน่งทศนิยม (~1km)
       expect(result.lat).toBe(13.76);
       expect(result.lng).toBe(100.5);
+    });
+  });
+
+  // ===== createOrder() Optional Driver Pre-Assignment Tests =====
+  describe('createOrder() optional driverId', () => {
+    const baseDto = {
+      productName: 'ปูนซีเมนต์',
+      quantity: 2,
+      price: 500,
+      receiverName: 'คุณสมชาย',
+      receiverPhone: '0812345678',
+      address: '123 ถ.สุขุมวิท',
+      city: 'Bangkok',
+      hasInsurance: false,
+    };
+
+    beforeEach(() => {
+      mockPrismaService.merchant.findUnique.mockResolvedValue({
+        id: 3,
+        lat: 13.7563,
+        lng: 100.5018,
+      });
+      mockPrismaService.customer.findUnique.mockResolvedValue(null);
+      mockWeatherService.getWeather.mockResolvedValue(null);
+      mockPrismaService.trackingLog.create.mockResolvedValue({});
+      mockPrismaService.driver.findMany.mockResolvedValue([]);
+    });
+
+    it('ควรสร้างออเดอร์สถานะ PENDING เมื่อร้านค้าไม่ได้เลือกคนขับ (ส่งเข้า Radar)', async () => {
+      const created = {
+        id: 101,
+        merchantId: 3,
+        driverId: null,
+        trackingNumber: 'SP1111111111',
+        productName: 'ปูนซีเมนต์',
+        status: OrderStatus.PENDING,
+      };
+      mockPrismaService.order.create.mockResolvedValue(created);
+
+      const res = await service.createOrder(3, baseDto);
+
+      expect(mockPrismaService.order.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            merchantId: 3,
+            driverId: null,
+            status: OrderStatus.PENDING,
+          }),
+        }),
+      );
+      expect(mockEventEmitter.emit).toHaveBeenCalledWith(
+        ORDER_EVENTS.CREATED,
+        expect.anything(),
+      );
+      expect(res.status).toBe(OrderStatus.PENDING);
+    });
+
+    it('ควรสร้างออเดอร์สถานะ ACCEPTED ทันทีเมื่อร้านค้าเลือกคนขับในร้านที่ยืนยันตัวตนแล้ว', async () => {
+      mockPrismaService.driver.findUnique.mockResolvedValue({
+        id: 10,
+        merchantId: 3,
+        name: 'สมชาย กระบะ',
+        vehiclePlate: '1ฒบ-4589',
+        isVerified: true,
+        isActive: true,
+      });
+      const created = {
+        id: 102,
+        merchantId: 3,
+        driverId: 10,
+        trackingNumber: 'SP2222222222',
+        productName: 'ปูนซีเมนต์',
+        status: OrderStatus.ACCEPTED,
+      };
+      mockPrismaService.order.create.mockResolvedValue(created);
+
+      const res = await service.createOrder(3, { ...baseDto, driverId: 10 });
+
+      expect(mockPrismaService.order.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            merchantId: 3,
+            driverId: 10,
+            status: OrderStatus.ACCEPTED,
+          }),
+        }),
+      );
+      expect(mockEventEmitter.emit).toHaveBeenCalledWith(
+        ORDER_EVENTS.STATUS_UPDATED,
+        expect.objectContaining({
+          orderId: 102,
+          status: OrderStatus.ACCEPTED,
+        }),
+      );
+      expect(res.driverId).toBe(10);
+      expect(res.status).toBe(OrderStatus.ACCEPTED);
+    });
+
+    it('ควร throw ForbiddenException หากร้านค้าเลือกคนขับที่สังกัดร้านอื่น', async () => {
+      mockPrismaService.driver.findUnique.mockResolvedValue({
+        id: 99,
+        merchantId: 77,
+        name: 'คนขับร้านอื่น',
+        isVerified: true,
+        isActive: true,
+      });
+
+      await expect(
+        service.createOrder(3, { ...baseDto, driverId: 99 }),
+      ).rejects.toThrow(ForbiddenException);
+      expect(mockPrismaService.order.create).not.toHaveBeenCalled();
+    });
+
+    it('ควร throw BadRequestException หากเลือกคนขับที่ยังไม่ผ่านการยืนยันตัวตน', async () => {
+      mockPrismaService.driver.findUnique.mockResolvedValue({
+        id: 11,
+        merchantId: 3,
+        name: 'คนขับใหม่',
+        isVerified: false,
+        isActive: true,
+      });
+
+      await expect(
+        service.createOrder(3, { ...baseDto, driverId: 11 }),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockPrismaService.order.create).not.toHaveBeenCalled();
     });
   });
 });

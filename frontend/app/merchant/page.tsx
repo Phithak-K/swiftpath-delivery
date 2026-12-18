@@ -98,6 +98,7 @@ export default function MerchantDashboard() {
         setNotice({ msg: 'มอบหมายงานสำเร็จ', type: 'success' });
         setAssignModal(null);
         fetchData(true);
+        fetchDrivers();
       } else {
         setNotice({ msg: 'ไม่สามารถมอบหมายงานได้', type: 'error' });
       }
@@ -118,7 +119,7 @@ export default function MerchantDashboard() {
         <span className="sp-logo">Store<span className="sp-logo-accent">Portal</span></span>
         
         <div className="flex items-center gap-4">
-          <button id="btn-refresh" onClick={() => fetchData(true)} title="รีเฟรช" aria-label="รีเฟรชข้อมูล" className="bg-transparent border-none cursor-pointer text-[var(--n-500)] flex">
+          <button id="btn-refresh" onClick={() => { fetchData(true); fetchDrivers(); }} title="รีเฟรช" aria-label="รีเฟรชข้อมูล" className="bg-transparent border-none cursor-pointer text-[var(--n-500)] flex">
             <RefreshCcw size={16} className={isRefreshing ? 'sp-spinner animate-spin' : ''} />
           </button>
           <Link href="/merchant/profile" className="p-1.5 text-[var(--n-500)]" aria-label="โปรไฟล์">
@@ -287,10 +288,17 @@ export default function MerchantDashboard() {
               </div>
             ) : (
               <div className="flex flex-col gap-4">
-                {myDrivers.map(driver => (
-                  <div key={driver.id} className="flex justify-between items-center p-5 bg-white border border-[var(--n-200)] rounded-xl shadow-xs">
-                    <div>
-                      <div className="font-bold text-lg text-[var(--n-900)]">{driver.name}</div>
+                {myDrivers.map(driver => {
+                  const activeCount = Number(driver.activeOrderCount ?? 0);
+                  return (
+                  <div key={driver.id} className="flex justify-between items-center gap-3 p-5 bg-white border border-[var(--n-200)] rounded-xl shadow-xs">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-lg text-[var(--n-900)]">{driver.name}</span>
+                        <span className={`sp-badge text-[10px] ${activeCount > 0 ? 'sp-badge-shipping' : 'sp-badge-delivered'}`}>
+                          {activeCount > 0 ? `กำลังส่ง ${activeCount} งาน` : 'ว่าง'}
+                        </span>
+                      </div>
                       <div className="sp-mono text-[var(--n-500)] text-sm mt-1 font-semibold">
                         {driver.vehiclePlate || '-'} · {driver.vehicleType || '-'}
                       </div>
@@ -298,12 +306,13 @@ export default function MerchantDashboard() {
                     <button
                       onClick={() => handleAssign(driver.id)}
                       disabled={assignLoading}
-                      className="sp-btn-touch sp-btn-primary py-2.5 px-5 text-xs rounded-lg"
+                      className="sp-btn-touch sp-btn-primary py-2.5 px-5 text-xs rounded-lg shrink-0"
                     >
                       {assignLoading ? <span className="sp-spinner border-t-[var(--n-900)]" /> : 'เลือกคนขับ'}
                     </button>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

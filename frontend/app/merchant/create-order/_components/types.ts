@@ -14,6 +14,17 @@ export interface Product {
   defaultPrice: number;
 }
 
+export interface MerchantDriver {
+  id: number;
+  name: string | null;
+  phone: string | null;
+  vehiclePlate: string | null;
+  vehicleType: string | null;
+  isActive: boolean;
+  isVerified: boolean;
+  activeOrderCount?: number;
+}
+
 export interface WeatherData {
   main: string;
   description?: string;
@@ -30,6 +41,7 @@ export interface OrderFormData {
   lat: string;
   lng: string;
   hasInsurance: boolean;
+  driverId: string;
 }
 
 export const emptyItem = (): OrderItem => ({
