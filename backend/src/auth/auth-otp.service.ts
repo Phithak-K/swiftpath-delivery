@@ -21,21 +21,65 @@ export class AuthOtpService {
   ) {}
 
   // ตัวช่วยค้นหาอีเมลข้ามตารางสำหรับ OTP (เผื่อ Frontend ลืมส่ง Role มาให้)
-  async findUserByEmailAcrossRoles(email: string) {
-    let user = await this.prisma.customer.findUnique({ where: { email } });
-    if (user) return { user, model: this.prisma.customer, role: 'Customer' };
+  // เมื่อ preferUnverified = true จะให้ความสำคัญกับบัญชีที่ยังไม่ยืนยันก่อน รองรับการใช้เมลเดียวกันสมัครหลายบทบาท
+  async findUserByEmailAcrossRoles(email: string, preferUnverified = false) {
+    const candidates: Array<{ user: any; model: any; role: string }> = [];
 
-    user = (await this.prisma.merchant.findUnique({ where: { email } })) as any;
-    if (user) return { user, model: this.prisma.merchant, role: 'Merchant' };
+    const customer = await this.prisma.customer.findUnique({
+      where: { email },
+    });
+    if (customer) {
+      if (!preferUnverified || !customer.isVerified) {
+        return {
+          user: customer,
+          model: this.prisma.customer,
+          role: 'Customer',
+        };
+      }
+      candidates.push({
+        user: customer,
+        model: this.prisma.customer,
+        role: 'Customer',
+      });
+    }
 
-    user = (await this.prisma.driver.findUnique({ where: { email } })) as any;
-    if (user) return { user, model: this.prisma.driver, role: 'Driver' };
+    const merchant = (await this.prisma.merchant.findUnique({
+      where: { email },
+    })) as any;
+    if (merchant) {
+      if (!preferUnverified || !merchant.isVerified) {
+        return {
+          user: merchant,
+          model: this.prisma.merchant,
+          role: 'Merchant',
+        };
+      }
+      candidates.push({
+        user: merchant,
+        model: this.prisma.merchant,
+        role: 'Merchant',
+      });
+    }
 
-    return null;
+    const driver = (await this.prisma.driver.findUnique({
+      where: { email },
+    })) as any;
+    if (driver) {
+      if (!preferUnverified || !driver.isVerified) {
+        return { user: driver, model: this.prisma.driver, role: 'Driver' };
+      }
+      candidates.push({
+        user: driver,
+        model: this.prisma.driver,
+        role: 'Driver',
+      });
+    }
+
+    return candidates[0] ?? null;
   }
 
   async resendOtp(email: string) {
-    const result = await this.findUserByEmailAcrossRoles(email);
+    const result = await this.findUserByEmailAcrossRoles(email, true);
     if (!result)
       throw new BadRequestException('ไม่พบบัญชีผู้ใช้นี้ในระบบใดเลย');
 
@@ -58,12 +102,16 @@ export class AuthOtpService {
       });
       return { message: 'ส่งรหัส OTP ใหม่ไปยังอีเมลของคุณแล้ว' };
     } catch (error) {
+      console.error(
+        '[AuthOtpService] resendOtp mail error:',
+        error instanceof Error ? error.message : String(error),
+      );
       throw new BadRequestException('ไม่สามารถส่งอีเมลได้ในขณะนี้');
     }
   }
 
   async verifyOtp(email: string, otp: string) {
-    const result = await this.findUserByEmailAcrossRoles(email);
+    const result = await this.findUserByEmailAcrossRoles(email, true);
     if (!result)
       throw new BadRequestException('รหัส OTP ไม่ถูกต้อง หรือไม่พบบัญชี');
 
@@ -107,6 +155,10 @@ export class AuthOtpService {
       });
       return { message: 'ส่งรหัสรีเซ็ตรหัสผ่านไปยังอีเมลของคุณแล้ว' };
     } catch (error) {
+      console.error(
+        '[AuthOtpService] forgotPassword mail error:',
+        error instanceof Error ? error.message : String(error),
+      );
       throw new BadRequestException('ไม่สามารถส่งอีเมลได้ในขณะนี้');
     }
   }
