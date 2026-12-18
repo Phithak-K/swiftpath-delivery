@@ -160,14 +160,14 @@ export default function VerifyOtpPage() {
 
       {/* ── Right: Brand Panel ── */}
       <div className="sp-auth-brand-panel">
-        <span className="sp-logo-dark">Swift<span className="sp-logo-accent">Path</span></span>
+        <span className="sp-logo-dark" style={{ color: '#faf9f7' }}>Swift<span className="sp-logo-accent">Path</span></span>
         <div>
           <p className="sp-caps" style={{ color: 'var(--brand-400)', marginBottom: '1rem' }}>ความปลอดภัย</p>
-          <p className="sp-font-display sp-text-xl" style={{ fontWeight: 900, color: 'var(--n-50)', lineHeight: 1.1 }}>
+          <p className="sp-font-display sp-text-xl" style={{ fontWeight: 900, color: '#faf9f7', lineHeight: 1.1 }}>
             ยืนยันตัวตน<br />เพื่อความปลอดภัย
           </p>
-          <p style={{ marginTop: '1.5rem', color: 'var(--n-500)', fontSize: '0.9rem', maxWidth: '32ch' }}>
-            รหัส OTP มีอายุ 10 นาที ถ้าไม่ได้รับให้ตรวจสอบ Spam folder หรือกด "ส่งรหัสอีกครั้ง"
+          <p style={{ marginTop: '1.5rem', color: '#d4d4d8', fontSize: '0.9rem', maxWidth: '32ch' }}>
+            รหัส OTP มีอายุ 10 นาที ถ้าไม่ได้รับให้ตรวจสอบ Spam folder หรือกด &quot;ส่งรหัสอีกครั้ง&quot;
           </p>
         </div>
         <div />

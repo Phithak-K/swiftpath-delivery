@@ -3,8 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { getAbsolutePortalUrl } from '@/lib/portal';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function CustomerRegisterPage() {
+  const { baseDomain, activeRole, clearActiveRole, guardPortalClick } = useActiveSession();
   const [form, setForm] = useState({ firstName: '', lastName: '', nationalId: '', username: '', email: '', phone: '', password: '', confirmPassword: '' });
   const [showPw, setShowPw] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -44,9 +48,7 @@ export default function CustomerRegisterPage() {
       const data = await response.json();
 
       if (response.ok) {
-        const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000';
-        const proto = baseDomain.includes('localhost') ? 'http' : 'https';
-        window.location.href = `${proto}://app.${baseDomain}/verify-otp?email=${encodeURIComponent(form.email)}`;
+        window.location.href = getAbsolutePortalUrl('app', `/verify-otp?email=${encodeURIComponent(form.email)}`, baseDomain);
       } else {
         setError(Array.isArray(data.message) ? data.message.join(', ') : data.message || 'ข้อมูลไม่ถูกต้อง');
       }
@@ -61,6 +63,12 @@ export default function CustomerRegisterPage() {
     <div className="sp-auth-wrap">
       <div className="sp-auth-form-panel">
         <div style={{ maxWidth: '420px', width: '100%' }}>
+          <ActiveSessionBanner
+            activeRole={activeRole}
+            baseDomain={baseDomain}
+            onLoggedOut={clearActiveRole}
+            className="mb-6"
+          />
           <div className="sp-animate" style={{ marginBottom: '2.5rem' }}>
             <span className="sp-logo">Swift<span className="sp-logo-accent">Path</span></span>
           </div>
@@ -80,7 +88,7 @@ export default function CustomerRegisterPage() {
           )}
 
           <form onSubmit={handleRegister} className="sp-animate-d2" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sp-field">
                 <label className="sp-label">ชื่อจริง</label>
                 <input type="text" required value={form.firstName} onChange={set('firstName')} className="sp-input" placeholder="สมชาย" />
@@ -101,7 +109,7 @@ export default function CustomerRegisterPage() {
               <input type="text" required minLength={4} maxLength={20} pattern="[a-zA-Z0-9_]+" value={form.username} onChange={set('username')} className="sp-input" placeholder="เช่น somchai_99 (a-z, 0-9, _)" autoComplete="username" />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sp-field">
                 <label className="sp-label">เบอร์โทรศัพท์</label>
                 <input type="tel" required value={form.phone} onChange={set('phone')} className="sp-input" placeholder="0812345678" />
@@ -148,36 +156,36 @@ export default function CustomerRegisterPage() {
           </div>
 
           <div className="sp-divider" style={{ marginTop: '2rem' }} />
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <a href={`//store.${process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'}/register`}>
-              <button className="sp-btn-ghost" style={{ fontSize: '0.8rem' }}>เปิดร้านค้า</button>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <a href={`//store.${baseDomain}/register`} onClick={(e) => guardPortalClick(e, 'merchant')}>
+              <button type="button" className="sp-btn-ghost" style={{ fontSize: '0.8rem' }}>เปิดร้านค้า</button>
             </a>
-            <a href={`//fleet.${process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'}/register`}>
-              <button className="sp-btn-ghost" style={{ fontSize: '0.8rem' }}>สมัครคนขับ</button>
+            <a href={`//fleet.${baseDomain}/register`} onClick={(e) => guardPortalClick(e, 'driver')}>
+              <button type="button" className="sp-btn-ghost" style={{ fontSize: '0.8rem' }}>สมัครคนขับ</button>
             </a>
           </div>
         </div>
       </div>
 
       <div className="sp-auth-brand-panel">
-        <span className="sp-logo-dark">Swift<span className="sp-logo-accent">Path</span></span>
+        <span className="sp-logo-dark" style={{ color: '#faf9f7' }}>Swift<span className="sp-logo-accent">Path</span></span>
         <div>
           <p className="sp-caps" style={{ color: 'var(--brand-400)', marginBottom: '1rem' }}>Member Benefits</p>
-          <p className="sp-font-display sp-text-xl" style={{ fontWeight: 900, color: 'var(--n-50)', lineHeight: 1.1 }}>
+          <p className="sp-font-display sp-text-xl" style={{ fontWeight: 900, color: '#faf9f7', lineHeight: 1.1 }}>
             เปิดบัญชีฟรี<br />เริ่มใช้งานทันที
           </p>
-          <p style={{ marginTop: '1.5rem', color: 'var(--n-500)', fontSize: '0.9rem', maxWidth: '32ch' }}>
+          <p style={{ marginTop: '1.5rem', color: '#d4d4d8', fontSize: '0.9rem', maxWidth: '32ch' }}>
             ได้รับสิทธิพิเศษในการติดตามพัสดุแบบ Real-time และระบบแจ้งเตือนผ่าน Mobile ทันทีที่ของถึง
           </p>
         </div>
         <div style={{ display: 'flex', gap: '2rem' }}>
           <div>
-            <p className="sp-font-display" style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--n-50)' }}>24/7</p>
-            <p className="sp-caps" style={{ color: 'var(--n-600)' }}>Support</p>
+            <p className="sp-font-display" style={{ fontSize: '1.75rem', fontWeight: 900, color: '#faf9f7' }}>24/7</p>
+            <p className="sp-caps" style={{ color: '#a1a1aa' }}>Support</p>
           </div>
           <div>
-            <p className="sp-font-display" style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--n-50)' }}>LIVE</p>
-            <p className="sp-caps" style={{ color: 'var(--n-600)' }}>Notifications</p>
+            <p className="sp-font-display" style={{ fontSize: '1.75rem', fontWeight: 900, color: '#faf9f7' }}>LIVE</p>
+            <p className="sp-caps" style={{ color: '#a1a1aa' }}>Notifications</p>
           </div>
         </div>
       </div>

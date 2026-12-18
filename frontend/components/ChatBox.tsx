@@ -144,7 +144,7 @@ export default function ChatBox({ orderId, currentRole, receiverRole, receiverId
       <div className="sp-chat-messages">
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
-            <Loader2 className="sp-spinner" style={{ color: 'var(--n-200)' }} />
+            <Loader2 size={22} className="animate-spin" style={{ color: 'var(--n-400)' }} />
           </div>
         ) : messages.length === 0 ? (
           <div className="sp-empty-centered" style={{ padding: '2rem' }}>
@@ -186,7 +186,7 @@ export default function ChatBox({ orderId, currentRole, receiverRole, receiverId
           disabled={!receiverId || sendingImage}
           style={{ background: 'none', border: 'none', color: 'var(--n-400)', cursor: 'pointer', display: 'flex' }}
         >
-          {sendingImage ? <Loader2 size={18} className="sp-spinner" /> : <Camera size={18} />}
+          {sendingImage ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} />}
         </button>
         <input 
           type="text" value={newMessage} onChange={e => setNewMessage(e.target.value)}

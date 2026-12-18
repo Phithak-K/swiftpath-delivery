@@ -4,8 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { handleLoginCallback } from '@/lib/auth';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function DriverLoginPage() {
+  const { baseDomain, activeRole, clearActiveRole, guardPortalClick } = useActiveSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -43,6 +46,12 @@ export default function DriverLoginPage() {
   return (
     <div className="sp-page min-h-screen flex flex-col">
       <main className="flex-1 flex flex-col justify-center w-full max-w-[600px] mx-auto p-8 sm:p-12 md:p-16">
+        <ActiveSessionBanner
+          activeRole={activeRole}
+          baseDomain={baseDomain}
+          onLoggedOut={clearActiveRole}
+          className="mb-8"
+        />
         
         <div className="sp-animate mb-16">
           <span className="sp-logo text-2xl">Swift<span className="sp-logo-accent">Path</span></span>
@@ -111,9 +120,9 @@ export default function DriverLoginPage() {
           <p className="text-sm text-[var(--n-500)] font-medium">
             ยังไม่ได้สมัคร? <Link href="/register" className="text-[var(--n-900)] font-bold underline">สมัครเป็นคนขับ</Link>
           </p>
-          <div className="flex gap-6 mt-6">
-            <a href={`//app.${process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'}/login`} className="text-xs text-[var(--n-500)] uppercase font-bold tracking-wider hover:text-[var(--n-900)] transition-colors">สำหรับลูกค้า &rarr;</a>
-            <a href={`//store.${process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'}/login`} className="text-xs text-[var(--n-500)] uppercase font-bold tracking-wider hover:text-[var(--n-900)] transition-colors">สำหรับร้านค้า &rarr;</a>
+          <div className="flex flex-wrap gap-6 mt-6">
+            <a href={`//app.${baseDomain}/login`} onClick={(e) => guardPortalClick(e, 'customer')} className="text-xs text-[var(--n-500)] uppercase font-bold tracking-wider hover:text-[var(--n-900)] transition-colors">สำหรับลูกค้า &rarr;</a>
+            <a href={`//store.${baseDomain}/login`} onClick={(e) => guardPortalClick(e, 'merchant')} className="text-xs text-[var(--n-500)] uppercase font-bold tracking-wider hover:text-[var(--n-900)] transition-colors">สำหรับร้านค้า &rarr;</a>
           </div>
         </div>
       </main>

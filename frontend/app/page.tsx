@@ -1,15 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import toast from 'react-hot-toast';
 import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
   CheckCircle2,
   CloudSun,
-  LogOut,
   MapPinned,
   PackageCheck,
   Radar,
@@ -19,95 +16,15 @@ import {
   UserRound,
   WalletCards,
 } from 'lucide-react';
-import { getCookie } from '@/lib/cookies';
-import { handleLogout as clearSession } from '@/lib/auth';
-
-type ActiveRole = 'Customer' | 'Merchant' | 'Driver' | 'Admin';
-
-const ROLE_META: Record<
-  ActiveRole,
-  { label: string; portalLabel: string; tone: 'customer' | 'merchant' | 'driver' | 'admin' }
-> = {
-  Customer: { label: 'ลูกค้า', portalLabel: 'Customer Portal', tone: 'customer' },
-  Merchant: { label: 'ร้านค้า', portalLabel: 'Store Portal', tone: 'merchant' },
-  Driver: { label: 'คนขับ', portalLabel: 'Fleet Portal', tone: 'driver' },
-  Admin: { label: 'ผู้ดูแลระบบ', portalLabel: 'Admin Control Center', tone: 'admin' },
-};
-
-function parseActiveRole(raw: string | null): ActiveRole | null {
-  if (raw === 'Customer' || raw === 'Merchant' || raw === 'Driver' || raw === 'Admin') {
-    return raw;
-  }
-  return null;
-}
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { getRoleDashboardHref, ROLE_META } from '@/lib/portal';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function SwiftPathLanding() {
-  const [baseDomain, setBaseDomain] = useState(
-    process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'
-  );
-  const [activeRole, setActiveRole] = useState<ActiveRole | null>(null);
-  const [loggingOut, setLoggingOut] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.resolve().then(() => {
-      if (cancelled || typeof window === 'undefined') return;
-      const host = window.location.host;
-      if (host.includes('localhost')) {
-        setBaseDomain(host.replace(/^(app|store|fleet|admin)\./, ''));
-      } else {
-        const parts = window.location.hostname.split('.');
-        if (parts.length >= 2) {
-          const derived = parts.slice(-2).join('.');
-          const port = window.location.port ? `:${window.location.port}` : '';
-          setBaseDomain(`${derived}${port}`);
-        }
-      }
-      setActiveRole(parseActiveRole(getCookie('role')));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const getRoleDashboardHref = (role: ActiveRole): string => {
-    if (role === 'Merchant') return `//store.${baseDomain}/`;
-    if (role === 'Driver') return `//fleet.${baseDomain}/`;
-    if (role === 'Admin') return '/admin';
-    return `//app.${baseDomain}/`;
-  };
-
-  const handlePortalClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    targetTone: 'customer' | 'merchant' | 'driver',
-  ) => {
-    if (!activeRole) return;
-    const currentMeta = ROLE_META[activeRole];
-    if (currentMeta.tone !== targetTone) {
-      e.preventDefault();
-      toast.error(
-        `คุณกำลังเข้าสู่ระบบในฐานะ "${currentMeta.label}" อยู่ กรุณากดออกจากระบบด้านบนก่อนสลับบทบาท`,
-        { id: 'role-switch-guard', duration: 4000 },
-      );
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  const handleSwitchLogout = async () => {
-    setLoggingOut(true);
-    try {
-      await clearSession();
-      setActiveRole(null);
-      toast.success('ออกจากระบบเรียบร้อยแล้ว สามารถเลือกเข้าสู่ระบบบทบาทอื่นได้เลย');
-    } catch {
-      toast.error('ไม่สามารถออกจากระบบได้ กรุณาลองใหม่อีกครั้ง');
-    } finally {
-      setLoggingOut(false);
-    }
-  };
+  const { baseDomain, activeRole, clearActiveRole, guardPortalClick } = useActiveSession();
 
   const activeMeta = activeRole ? ROLE_META[activeRole] : null;
-  const activeHref = activeRole ? getRoleDashboardHref(activeRole) : null;
+  const activeHref = activeRole ? getRoleDashboardHref(activeRole, baseDomain) : null;
 
   const portals = [
     {
@@ -158,35 +75,12 @@ export default function SwiftPathLanding() {
         </div>
       </nav>
 
-      {activeMeta && activeHref && (
-        <div className="w-[min(1220px,calc(100%-2rem))] mx-auto mt-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--brand-50)] border border-[var(--brand-200)] text-sm">
-            <div className="flex items-center gap-2 text-[var(--n-800)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--brand-solid)] shrink-0" />
-              <span>
-                กำลังเข้าสู่ระบบในฐานะ <strong>{activeMeta.label}</strong> ({activeMeta.portalLabel})
-              </span>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <a
-                href={activeHref}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--brand-solid)] text-white text-xs font-bold no-underline hover:opacity-90 transition-opacity"
-              >
-                ไปที่แดชบอร์ด <ArrowUpRight size={14} />
-              </a>
-              <button
-                type="button"
-                onClick={handleSwitchLogout}
-                disabled={loggingOut}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[var(--n-200)] text-[var(--n-700)] text-xs font-bold cursor-pointer hover:border-[var(--brand-400)] hover:text-[var(--brand-700)] transition-colors disabled:opacity-50"
-              >
-                <LogOut size={13} />
-                {loggingOut ? 'กำลังออก...' : 'ออกจากระบบเพื่อสลับบทบาท'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ActiveSessionBanner
+        activeRole={activeRole}
+        baseDomain={baseDomain}
+        onLoggedOut={clearActiveRole}
+        className="w-[min(1220px,calc(100%-2rem))] mx-auto mt-3"
+      />
 
       <main>
         <section className="landing-hero">
@@ -209,7 +103,7 @@ export default function SwiftPathLanding() {
             <div className="landing-hero-actions">
               <a
                 href={activeRole === 'Merchant' ? `//store.${baseDomain}/` : `//store.${baseDomain}/register`}
-                onClick={(e) => handlePortalClick(e, 'merchant')}
+                onClick={(e) => guardPortalClick(e, 'merchant')}
                 className="landing-primary-action"
               >
                 {activeRole === 'Merchant' ? 'เปิด Store Portal' : 'เริ่มต้นสำหรับร้านค้า'} <ArrowRight size={18} />
@@ -264,7 +158,7 @@ export default function SwiftPathLanding() {
               <a
                 key={tone}
                 href={href}
-                onClick={(e) => handlePortalClick(e, tone)}
+                onClick={(e) => guardPortalClick(e, tone)}
                 className={`landing-portal-card landing-portal-${tone}`}
               >
                 <div className="landing-portal-head">
@@ -286,7 +180,7 @@ export default function SwiftPathLanding() {
             <p>ลดงานซ้ำและการสลับหน้าจอ ด้วย workflow ที่พาทุกฝ่ายไปในทิศทางเดียวกัน</p>
             <a
               href={activeRole === 'Customer' ? `//app.${baseDomain}/` : `//app.${baseDomain}/register`}
-              onClick={(e) => handlePortalClick(e, 'customer')}
+              onClick={(e) => guardPortalClick(e, 'customer')}
             >
               {activeRole === 'Customer' ? 'เปิด Customer Portal' : 'สร้างบัญชีลูกค้า'} <ArrowRight size={16} />
             </a>
@@ -316,7 +210,7 @@ export default function SwiftPathLanding() {
           </div>
           <a
             href={activeRole === 'Merchant' ? `//store.${baseDomain}/` : `//store.${baseDomain}/register`}
-            onClick={(e) => handlePortalClick(e, 'merchant')}
+            onClick={(e) => guardPortalClick(e, 'merchant')}
           >
             {activeRole === 'Merchant' ? 'เปิด Store Portal' : 'สมัครเป็นร้านค้า'} <ArrowRight size={18} />
           </a>

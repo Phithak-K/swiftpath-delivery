@@ -3,8 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { getAbsolutePortalUrl } from '@/lib/portal';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function DriverRegisterPage() {
+  const { baseDomain, activeRole, clearActiveRole } = useActiveSession();
   const [form, setForm] = useState({
     firstName: '', lastName: '', nationalId: '', username: '', driverLicense: '', phone: '', email: '', password: '', confirmPassword: '', vehiclePlate: '', vehicleType: ''
   });
@@ -36,9 +40,7 @@ export default function DriverRegisterPage() {
       });
       const data = await response.json();
       if (response.ok) {
-        const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000';
-        const proto = baseDomain.includes('localhost') ? 'http' : 'https';
-        window.location.href = `${proto}://fleet.${baseDomain}/verify-otp?email=${encodeURIComponent(form.email)}`;
+        window.location.href = getAbsolutePortalUrl('fleet', `/verify-otp?email=${encodeURIComponent(form.email)}`, baseDomain);
       } else {
         setError(Array.isArray(data.message) ? data.message.join(', ') : data.message || 'ข้อมูลไม่ถูกต้อง');
       }
@@ -53,6 +55,12 @@ export default function DriverRegisterPage() {
     <div className="sp-auth-wrap">
       <div className="sp-auth-form-panel">
         <div className="max-w-[420px] w-full">
+          <ActiveSessionBanner
+            activeRole={activeRole}
+            baseDomain={baseDomain}
+            onLoggedOut={clearActiveRole}
+            className="mb-6"
+          />
           <div className="sp-animate mb-10">
             <span className="sp-logo">Swift<span className="sp-logo-accent">Path</span></span>
           </div>
@@ -66,7 +74,7 @@ export default function DriverRegisterPage() {
           {error && <div className="sp-alert sp-alert-error sp-animate mb-5">{error}</div>}
 
           <form onSubmit={handleRegister} className="sp-animate-d2 flex flex-col gap-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sp-field">
                 <label className="sp-label">ชื่อจริง</label>
                 <input id="driver-first-name" type="text" required value={form.firstName} onChange={set('firstName')} className="sp-input" placeholder="สมชาย" />
@@ -77,7 +85,7 @@ export default function DriverRegisterPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sp-field">
                 <label className="sp-label">เลขบัตรประชาชน</label>
                 <input id="driver-national-id" type="text" required minLength={13} maxLength={13} value={form.nationalId} onChange={set('nationalId')} className="sp-input" placeholder="13 หลัก" />
@@ -93,7 +101,7 @@ export default function DriverRegisterPage() {
               <input id="driver-username" type="text" required minLength={4} maxLength={20} pattern="[a-zA-Z0-9_]+" value={form.username} onChange={set('username')} className="sp-input" placeholder="เช่น driver_somchai (a-z, 0-9, _)" autoComplete="username" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sp-field">
                 <label className="sp-label">เบอร์โทรศัพท์</label>
                 <input id="driver-phone" type="tel" required value={form.phone} onChange={set('phone')} className="sp-input" placeholder="08XXXXXXXX" />
@@ -105,7 +113,7 @@ export default function DriverRegisterPage() {
             </div>
 
             {/* Vehicle info */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sp-field">
                 <label className="sp-label">ทะเบียนรถ</label>
                 <input id="driver-plate" type="text" required value={form.vehiclePlate} onChange={set('vehiclePlate')} className="sp-input" placeholder="กข 1234" />
@@ -115,7 +123,7 @@ export default function DriverRegisterPage() {
                 <select
                   id="driver-vehicle-type"
                   value={form.vehicleType}
-                  onChange={set('vehicleType') as any}
+                  onChange={set('vehicleType')}
                   className="sp-input cursor-pointer"
                 >
                   <option value="">เลือกประเภท</option>
@@ -157,24 +165,24 @@ export default function DriverRegisterPage() {
       </div>
 
       <div className="sp-auth-brand-panel">
-        <span className="sp-logo">Swift<span className="sp-logo-accent">Path</span></span>
+        <span className="sp-logo-dark text-[#faf9f7]">Swift<span className="sp-logo-accent">Path</span></span>
         <div>
           <p className="sp-caps text-[var(--brand-400)] mb-4">รายได้ดี ยืดหยุ่น</p>
-          <p className="sp-font-display sp-text-xl font-black text-[var(--n-900)] leading-tight">
+          <p className="sp-font-display sp-text-xl font-black text-[#faf9f7] leading-tight">
             ทำงาน<br />ตามเวลาคุณ
           </p>
-          <p className="mt-6 text-[var(--n-500)] text-sm max-w-[32ch]">
+          <p className="mt-6 text-zinc-300 text-sm max-w-[32ch]">
             รับงานเมื่อพร้อม ปฏิเสธได้ตลอด มีระบบ Surge Pricing ช่วยเพิ่มรายได้ในวันที่อากาศไม่ดี
           </p>
         </div>
         <div className="flex gap-8">
           <div>
-            <p className="sp-font-display text-2xl sm:text-3xl font-black text-[var(--n-900)]">+20%</p>
-            <p className="sp-caps text-[var(--n-600)]">Rainy Day Bonus</p>
+            <p className="sp-font-display text-2xl sm:text-3xl font-black text-[#faf9f7]">+20%</p>
+            <p className="sp-caps text-zinc-400">Rainy Day Bonus</p>
           </div>
           <div>
-            <p className="sp-font-display text-2xl sm:text-3xl font-black text-[var(--n-900)]">COD</p>
-            <p className="sp-caps text-[var(--n-600)]">รองรับเก็บเงินปลายทาง</p>
+            <p className="sp-font-display text-2xl sm:text-3xl font-black text-[#faf9f7]">COD</p>
+            <p className="sp-caps text-zinc-400">รองรับเก็บเงินปลายทาง</p>
           </div>
         </div>
       </div>

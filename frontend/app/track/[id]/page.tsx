@@ -9,8 +9,10 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import OrderMap from '@/components/OrderMap';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
 import { shareTracking } from '@/lib/share';
 import { createPublicSocket, SocketConnectionState } from '@/lib/socket';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = { 
@@ -39,6 +41,7 @@ export default function TrackingDetailPage() {
   const params = useParams();
   const router = useRouter();
   const trackingNumber = params.id as string;
+  const { baseDomain, activeRole, clearActiveRole } = useActiveSession();
   
   const [isLive, setIsLive] = useState(false);
   const [connectionState, setConnectionState] = useState<SocketConnectionState>('connecting');
@@ -188,6 +191,13 @@ export default function TrackingDetailPage() {
           <Search size={16} /> กลับหน้าหลัก
         </button>
       </nav>
+
+      <ActiveSessionBanner
+        activeRole={activeRole}
+        baseDomain={baseDomain}
+        onLoggedOut={clearActiveRole}
+        className="w-[min(800px,calc(100%-2rem))] mx-auto mt-4"
+      />
 
       <main className="sp-container max-w-[800px] pt-8 pb-12">
 

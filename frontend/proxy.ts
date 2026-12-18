@@ -109,15 +109,37 @@ function checkAdminAccess(ctx: MiddlewareContext): NextResponse | null {
 // คืนค่า: NextResponse ถ้าต้อง Redirect | null ถ้าปล่อยผ่าน
 // ─────────────────────────────────────────────────────────────────────────────
 
+function getRoleHomeTarget(userRole: string | undefined): { path: string; subdomain: string } | null {
+  if (userRole === 'Admin') return { path: '/admin', subdomain: '' }
+  if (userRole === 'Merchant') return { path: '/', subdomain: 'store' }
+  if (userRole === 'Driver') return { path: '/', subdomain: 'fleet' }
+  if (userRole === 'Customer') return { path: '/', subdomain: 'app' }
+  return null
+}
+
+function buildRoleGuardRedirectUrl(
+  ctx: MiddlewareContext,
+  path: string,
+  subdomain: string,
+  fromPortal?: string,
+): URL {
+  const dest = new URL(ctx.getRedirectUrl(path, subdomain), ctx.request.url)
+  if (fromPortal) {
+    dest.searchParams.set('role_guard_from', fromPortal)
+  }
+  return dest
+}
+
 function checkAuthPageAccess(ctx: MiddlewareContext): NextResponse | null {
-  const { token, userRole, currentHost, request, getRedirectUrl } = ctx
+  const { token, userRole, currentHost } = ctx
 
   if (!token || !userRole) return null // ยังไม่ล็อกอิน → ปล่อยผ่าน
 
   // [SEC-FIX] Admin ไม่ได้สังกัด Subdomain เดียวกับ User ทั่วไป—ปล่อยให้ Redirect ไป /admin บน Root Domain
   // ป้องกัน Infinite Loop และ Cookie Eviction ที่เกิดจาก checkCustomerAccess นำ Admin ไปทำ clearBadCookies
   if (userRole === 'Admin') {
-    return NextResponse.redirect(new URL(getRedirectUrl('/admin', ''), request.url))
+    const fromPortal = currentHost || 'app'
+    return NextResponse.redirect(buildRoleGuardRedirectUrl(ctx, '/admin', '', fromPortal))
   }
 
   // ล็อกอินแล้วแต่เข้าหน้า Auth → ส่งกลับ Dashboard ของ Role ตัวเอง
@@ -126,7 +148,9 @@ function checkAuthPageAccess(ctx: MiddlewareContext): NextResponse | null {
   else if (userRole === 'Driver')   targetHost = 'fleet'
   else if (userRole === 'Customer') targetHost = 'app'
 
-  const response = NextResponse.redirect(new URL(getRedirectUrl('/', targetHost), request.url))
+  const attemptedHost = currentHost || 'app'
+  const fromPortal = targetHost !== attemptedHost ? attemptedHost : undefined
+  const response = NextResponse.redirect(buildRoleGuardRedirectUrl(ctx, '/', targetHost, fromPortal))
 
   // ถ้า Cookie อยู่ผิด Subdomain → ล้างออกเพื่อป้องกัน Redirect loop
   if (targetHost !== currentHost) return clearBadCookies(response)
@@ -136,7 +160,7 @@ function checkAuthPageAccess(ctx: MiddlewareContext): NextResponse | null {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPER: ตรวจสอบสิทธิ์ Customer (Subdomain: app)
-// — Role ไม่ใช่ Customer → ไล่ออกไป Root Login + ล้าง Cookie
+// — Role ไม่ใช่ Customer → พากลับ Portal ของ Role ตัวเองพร้อมข้อความแจ้งเตือน
 // คืนค่า: NextResponse ถ้าต้อง Redirect | null ถ้าผ่าน
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -146,6 +170,13 @@ function checkCustomerAccess(ctx: MiddlewareContext): NextResponse | null {
   if (currentHost !== 'app') return null
 
   if (userRole && userRole !== 'Customer') {
+    const home = getRoleHomeTarget(userRole)
+    if (home) {
+      const response = NextResponse.redirect(
+        buildRoleGuardRedirectUrl(ctx, home.path, home.subdomain, 'app'),
+      )
+      return clearBadCookies(response)
+    }
     const response = NextResponse.redirect(new URL(getRedirectUrl('/login', ''), request.url))
     return clearBadCookies(response)
   }
@@ -155,7 +186,7 @@ function checkCustomerAccess(ctx: MiddlewareContext): NextResponse | null {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPER: ตรวจสอบสิทธิ์ Merchant (Subdomain: store)
-// — Role ไม่ใช่ Merchant → เตะไป Subdomain ที่ถูกต้อง
+// — Role ไม่ใช่ Merchant → พากลับ Portal ของ Role ตัวเองพร้อมข้อความแจ้งเตือน
 // คืนค่า: NextResponse ถ้าต้อง Redirect | null ถ้าผ่าน
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -165,8 +196,14 @@ function checkMerchantAccess(ctx: MiddlewareContext): NextResponse | null {
   if (currentHost !== 'store') return null
 
   if (userRole !== 'Merchant') {
-    const correctHost = userRole === 'Driver' ? 'fleet' : 'app'
-    const response = NextResponse.redirect(new URL(getRedirectUrl('/', correctHost), request.url))
+    const home = getRoleHomeTarget(userRole)
+    if (home) {
+      const response = NextResponse.redirect(
+        buildRoleGuardRedirectUrl(ctx, home.path, home.subdomain, 'store'),
+      )
+      return clearBadCookies(response)
+    }
+    const response = NextResponse.redirect(new URL(getRedirectUrl('/', 'app'), request.url))
     return clearBadCookies(response)
   }
 
@@ -175,7 +212,7 @@ function checkMerchantAccess(ctx: MiddlewareContext): NextResponse | null {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPER: ตรวจสอบสิทธิ์ Driver (Subdomain: fleet)
-// — Role ไม่ใช่ Driver → เตะไป Subdomain ที่ถูกต้อง
+// — Role ไม่ใช่ Driver → พากลับ Portal ของ Role ตัวเองพร้อมข้อความแจ้งเตือน
 // คืนค่า: NextResponse ถ้าต้อง Redirect | null ถ้าผ่าน
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -185,8 +222,14 @@ function checkDriverAccess(ctx: MiddlewareContext): NextResponse | null {
   if (currentHost !== 'fleet') return null
 
   if (userRole !== 'Driver') {
-    const correctHost = userRole === 'Merchant' ? 'store' : 'app'
-    const response = NextResponse.redirect(new URL(getRedirectUrl('/', correctHost), request.url))
+    const home = getRoleHomeTarget(userRole)
+    if (home) {
+      const response = NextResponse.redirect(
+        buildRoleGuardRedirectUrl(ctx, home.path, home.subdomain, 'fleet'),
+      )
+      return clearBadCookies(response)
+    }
+    const response = NextResponse.redirect(new URL(getRedirectUrl('/', 'app'), request.url))
     return clearBadCookies(response)
   }
 
@@ -353,7 +396,7 @@ export function proxy(request: NextRequest) {
     const authResult = checkAuthPageAccess(ctx)
     if (authResult) return authResult
     // ถ้ายังไม่ล็อกอิน → ปล่อยผ่าน (Rewrite ท้ายไฟล์จะจัดการ)
-  } else if (!isSharedPublicPage) {
+  } else if (!isSharedPublicPage && !isGuidePage) {
     // ════════════════════════════════════════════════════════════════════════
     // STEP 4: Role-Based Access Control (ตรวจแบบขนาน ใครโดน return ก่อน)
     // ════════════════════════════════════════════════════════════════════════
@@ -391,7 +434,7 @@ export function proxy(request: NextRequest) {
   // ════════════════════════════════════════════════════════════════════════════
   // STEP 7: Shared Root Pages (ห้าม Rewrite — เพราะไม่มีโฟลเดอร์ /customer/verify-otp)
   // ════════════════════════════════════════════════════════════════════════════
-  if (isSharedPublicPage) {
+  if (isSharedPublicPage || isGuidePage) {
     return NextResponse.next()
   }
 

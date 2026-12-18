@@ -130,7 +130,7 @@ export default function CustomerDashboard() {
             <Search size={18} style={{ color: 'var(--brand-500)' }} />
             ติดตามพัสดุ
           </h2>
-          <form onSubmit={handleTrack} style={{ display: 'flex', gap: '0.75rem' }}>
+          <form onSubmit={handleTrack} className="flex flex-col sm:flex-row gap-3">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, padding: '0.875rem 1.25rem', background: 'var(--n-50)', border: '1px solid var(--n-200)', borderRadius: '10px', transition: 'border-color 0.2s' }}>
               <input
                 type="text"
@@ -141,7 +141,7 @@ export default function CustomerDashboard() {
                 style={{ width: '100%', border: 'none', background: 'transparent', fontSize: '1rem', color: 'var(--n-900)', padding: '0', fontWeight: 600 }}
               />
             </div>
-            <button type="submit" className="sp-btn-touch sp-btn-primary" style={{ padding: '0 2rem', fontWeight: 800, borderRadius: '10px' }}>
+            <button type="submit" className="sp-btn-touch sp-btn-primary px-8 py-3 sm:py-0 font-extrabold rounded-[10px] shrink-0">
               ค้นหา
             </button>
           </form>
@@ -150,7 +150,7 @@ export default function CustomerDashboard() {
         {isLoggedIn ? (
           <div className="sp-animate-d1">
             {/* Recent Orders Section */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '1.5rem' }}>
+            <div className="flex flex-wrap justify-between items-end gap-3 mb-6">
               <div>
                 <p className="sp-caps" style={{ color: 'var(--brand-600)' }}>ACTIVE</p>
                 <h2 className="sp-font-display" style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--n-900)' }}>รายการจัดส่งของคุณ</h2>

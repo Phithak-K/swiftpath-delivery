@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { getCookie } from '@/lib/cookies';
 import {
   GpsStatus,
@@ -126,8 +126,6 @@ export default function DriverRouteOptimizationPage() {
 
   return (
     <div className="sp-page min-h-screen">
-      <Toaster position="top-right" />
-
       {/* ── Navbar ── */}
       <RouteTopNav isRefreshing={isRefreshing} onRefresh={handleManualRefresh} />
 

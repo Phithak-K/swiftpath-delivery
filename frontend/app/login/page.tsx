@@ -2,10 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Eye, EyeOff, ArrowRight, User } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { handleLoginCallback } from '@/lib/auth';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function CustomerLoginPage() {
+  const { baseDomain, activeRole, clearActiveRole, guardPortalClick } = useActiveSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -42,6 +45,12 @@ export default function CustomerLoginPage() {
   return (
     <div className="sp-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'clamp(2rem, 6vw, 6rem)', maxWidth: '600px', width: '100%', margin: '0 auto' }}>
+        <ActiveSessionBanner
+          activeRole={activeRole}
+          baseDomain={baseDomain}
+          onLoggedOut={clearActiveRole}
+          className="mb-8"
+        />
         
         <div className="sp-animate" style={{ marginBottom: '4rem' }}>
           <span className="sp-logo" style={{ fontSize: '1.5rem' }}>Swift<span className="sp-logo-accent">Path</span></span>
@@ -110,9 +119,9 @@ export default function CustomerLoginPage() {
           <p style={{ fontSize: '0.875rem', color: 'var(--n-500)', fontWeight: 500 }}>
             ยังไม่ได้สมัคร? <Link href="/register" style={{ color: 'var(--n-900)', fontWeight: 700, textDecoration: 'underline' }}>สมัครสมาชิก</Link>
           </p>
-          <div style={{ display: 'flex', gap: '1.5rem', marginTop: '1.5rem' }}>
-            <a href={`//store.${process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'}/login`} style={{ fontSize: '0.75rem', color: 'var(--n-500)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>สำหรับร้านค้า &rarr;</a>
-            <a href={`//fleet.${process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'}/login`} style={{ fontSize: '0.75rem', color: 'var(--n-500)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>สำหรับคนขับ &rarr;</a>
+          <div style={{ display: 'flex', gap: '1.5rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+            <a href={`//store.${baseDomain}/login`} onClick={(e) => guardPortalClick(e, 'merchant')} style={{ fontSize: '0.75rem', color: 'var(--n-500)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>สำหรับร้านค้า &rarr;</a>
+            <a href={`//fleet.${baseDomain}/login`} onClick={(e) => guardPortalClick(e, 'driver')} style={{ fontSize: '0.75rem', color: 'var(--n-500)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>สำหรับคนขับ &rarr;</a>
           </div>
         </div>
       </main>

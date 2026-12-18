@@ -37,6 +37,7 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
     method: req.method,
     headers,
     redirect: 'manual',
+    cache: 'no-store',
   };
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -48,6 +49,9 @@ async function handleProxy(req: NextRequest, pathArray: string[]) {
     const response = await fetch(targetUrl, init);
     const responseHeaders = new Headers(response.headers);
     responseHeaders.delete('content-encoding');
+    if (req.method === 'GET') {
+      responseHeaders.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
     
     return new NextResponse(response.body, {
       status: response.status,

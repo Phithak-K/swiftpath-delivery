@@ -1,12 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, Package, MapPin } from 'lucide-react';
+import { Search, Package, MapPin, ArrowLeft } from 'lucide-react';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function TrackPage() {
   const [trackingNumber, setTrackingNumber] = useState('');
   const router = useRouter();
+  const { baseDomain, activeRole, clearActiveRole } = useActiveSession();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,16 +26,28 @@ export default function TrackPage() {
       fontFamily: "'Inter', sans-serif"
     }}>
       {/* Header */}
-      <nav style={{ padding: '1.5rem 2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: '1px solid #18181b' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      <nav style={{ padding: '1.25rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', borderBottom: '1px solid #18181b' }}>
+        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#a1a1aa', fontSize: '0.85rem', textDecoration: 'none', fontWeight: 600 }}>
+          <ArrowLeft size={16} /> กลับหน้าหลัก
+        </Link>
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none', color: '#f4f4f5' }}>
           <span style={{ fontWeight: 900, fontSize: '1.5rem', letterSpacing: '-0.02em' }}>
             Swift<span style={{ color: 'oklch(65% 0.18 30)' }}>Path</span>
           </span>
-          <span style={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#52525b', borderLeft: '1px solid #27272a', paddingLeft: '0.75rem' }}>
+          <span className="hidden sm:inline" style={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#71717a', borderLeft: '1px solid #27272a', paddingLeft: '0.75rem' }}>
             Public Tracking
           </span>
-        </div>
+        </Link>
+        <div className="hidden sm:block" style={{ width: '96px' }} />
       </nav>
+
+      <ActiveSessionBanner
+        activeRole={activeRole}
+        baseDomain={baseDomain}
+        onLoggedOut={clearActiveRole}
+        variant="dark"
+        className="w-[min(800px,calc(100%-2rem))] mx-auto mt-4"
+      />
 
       {/* Main Content */}
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>

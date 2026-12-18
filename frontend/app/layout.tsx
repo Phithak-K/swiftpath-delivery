@@ -5,6 +5,7 @@ import FCMProvider from '../components/FCMProvider';
 import { Toaster } from 'react-hot-toast';
 import { getSiteUrl } from '../lib/site-url';
 import RouteTransition from '../components/RouteTransition';
+import RoleRedirectNotice from '../components/RoleRedirectNotice';
 
 const kanit = Kanit({
   variable: "--font-kanit",
@@ -48,6 +49,7 @@ export default function RootLayout({
         <FCMProvider>
           <RouteTransition>{children}</RouteTransition>
         </FCMProvider>
+        <RoleRedirectNotice />
         <Toaster
           position="top-center"
           reverseOrder={false}

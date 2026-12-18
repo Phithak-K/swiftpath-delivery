@@ -8,6 +8,7 @@ import {
   ChevronRight, Shield, UserCheck, BookOpen, Users,
   Truck, X 
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export default function MerchantDashboard() {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function MerchantDashboard() {
     if (isManualRefresh) setIsRefreshing(true);
     
     try {
-      const res = await fetch('/api/proxy/orders/my-orders');
+      const res = await fetch('/api/proxy/orders/my-orders', { cache: 'no-store' });
       if (res.ok) {
         const resData = await res.json();
         const ordersList = resData.data || [];
@@ -50,18 +51,26 @@ export default function MerchantDashboard() {
         });
 
         setStats({ pending, shipping, delivered, totalSales });
+        if (isManualRefresh) {
+          toast.success('อัปเดตข้อมูลออเดอร์ล่าสุดแล้ว', { id: 'merchant-refresh' });
+        }
+      } else if (isManualRefresh) {
+        toast.error('ไม่สามารถรีเฟรชข้อมูลได้ กรุณาลองใหม่', { id: 'merchant-refresh' });
       }
     } catch (err) {
       console.error(err);
+      if (isManualRefresh) {
+        toast.error('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', { id: 'merchant-refresh' });
+      }
     } finally {
       setLoading(false);
-      if (isManualRefresh) setTimeout(() => setIsRefreshing(false), 500);
+      if (isManualRefresh) setTimeout(() => setIsRefreshing(false), 400);
     }
   }, []);
 
   const fetchDrivers = useCallback(async () => {
     try {
-      const res = await fetch('/api/proxy/users/my-drivers');
+      const res = await fetch('/api/proxy/users/my-drivers', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setMyDrivers(Array.isArray(data) ? data : []);
@@ -119,8 +128,16 @@ export default function MerchantDashboard() {
         <span className="sp-logo">Store<span className="sp-logo-accent">Portal</span></span>
         
         <div className="flex items-center gap-4">
-          <button id="btn-refresh" onClick={() => { fetchData(true); fetchDrivers(); }} title="รีเฟรช" aria-label="รีเฟรชข้อมูล" className="bg-transparent border-none cursor-pointer text-[var(--n-500)] flex">
-            <RefreshCcw size={16} className={isRefreshing ? 'sp-spinner animate-spin' : ''} />
+          <button
+            id="btn-refresh"
+            type="button"
+            disabled={isRefreshing}
+            onClick={() => { fetchData(true); fetchDrivers(); }}
+            title="รีเฟรชข้อมูลล่าสุด"
+            aria-label="รีเฟรชข้อมูลล่าสุด"
+            className="bg-transparent border-none cursor-pointer text-[var(--n-500)] hover:text-[var(--brand-600)] disabled:opacity-50 flex items-center justify-center p-1.5 rounded-lg transition-colors"
+          >
+            <RefreshCcw size={16} className={isRefreshing ? 'animate-spin text-[var(--brand-600)]' : ''} />
           </button>
           <Link href="/merchant/profile" className="p-1.5 text-[var(--n-500)]" aria-label="โปรไฟล์">
             <UserCheck size={18} />

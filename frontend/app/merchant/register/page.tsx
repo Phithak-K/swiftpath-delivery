@@ -3,8 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { getAbsolutePortalUrl } from '@/lib/portal';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function MerchantRegisterPage() {
+  const { baseDomain, activeRole, clearActiveRole } = useActiveSession();
   const [form, setForm] = useState({ storeName: '', storeAddress: '', firstName: '', lastName: '', nationalId: '', username: '', phone: '', email: '', password: '', confirmPassword: '' });
   const [showPw, setShowPw] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -41,9 +45,7 @@ export default function MerchantRegisterPage() {
       });
       const data = await response.json();
       if (response.ok) {
-        const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000';
-        const proto = baseDomain.includes('localhost') ? 'http' : 'https';
-        window.location.href = `${proto}://store.${baseDomain}/verify-otp?email=${encodeURIComponent(form.email)}`;
+        window.location.href = getAbsolutePortalUrl('store', `/verify-otp?email=${encodeURIComponent(form.email)}`, baseDomain);
       } else {
         setError(Array.isArray(data.message) ? data.message.join(', ') : data.message || 'ข้อมูลไม่ถูกต้อง');
       }
@@ -58,6 +60,12 @@ export default function MerchantRegisterPage() {
     <div className="sp-auth-wrap">
       <div className="sp-auth-form-panel">
         <div className="max-w-[420px] w-full">
+          <ActiveSessionBanner
+            activeRole={activeRole}
+            baseDomain={baseDomain}
+            onLoggedOut={clearActiveRole}
+            className="mb-6"
+          />
           <div className="sp-animate mb-10">
             <span className="sp-logo">Swift<span className="sp-logo-accent">Path</span></span>
           </div>
@@ -81,7 +89,7 @@ export default function MerchantRegisterPage() {
               <input id="merchant-store-address" type="text" required value={form.storeAddress} onChange={set('storeAddress')} className="sp-input" placeholder="123 ถ.สุขุมวิท กรุงเทพฯ" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sp-field">
                 <label className="sp-label">ชื่อผู้ติดต่อ</label>
                 <input id="merchant-first-name" type="text" required value={form.firstName} onChange={set('firstName')} className="sp-input" placeholder="สมชาย" />
@@ -102,7 +110,7 @@ export default function MerchantRegisterPage() {
               <input id="merchant-username" type="text" required minLength={4} maxLength={20} pattern="[a-zA-Z0-9_]+" value={form.username} onChange={set('username')} className="sp-input" placeholder="เช่น mystore_shop (a-z, 0-9, _)" autoComplete="username" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sp-field">
                 <label className="sp-label">เบอร์โทรศัพท์</label>
                 <input id="merchant-phone" type="tel" required value={form.phone} onChange={set('phone')} className="sp-input" placeholder="081XXXXXXX" />
@@ -150,24 +158,24 @@ export default function MerchantRegisterPage() {
       </div>
 
       <div className="sp-auth-brand-panel">
-        <span className="sp-logo-dark">Swift<span className="sp-logo-accent">Path</span></span>
+        <span className="sp-logo-dark text-[#faf9f7]">Swift<span className="sp-logo-accent">Path</span></span>
         <div>
           <p className="sp-caps text-[var(--brand-400)] mb-4">เพิ่มยอดขาย</p>
-          <p className="sp-font-display sp-text-xl font-black text-[var(--n-50)] leading-tight">
+          <p className="sp-font-display sp-text-xl font-black text-[#faf9f7] leading-tight">
             ขายได้มากขึ้น<br />ส่งได้เร็วขึ้น
           </p>
-          <p className="mt-6 text-[var(--n-500)] text-sm max-w-[32ch]">
+          <p className="mt-6 text-zinc-300 text-sm max-w-[32ch]">
             ระบบ Surge Pricing ช่วยให้คนขับมาหาคุณเร็วขึ้นในชั่วโมงเร่งด่วน
           </p>
         </div>
         <div className="flex gap-8">
           <div>
-            <p className="sp-font-display text-3xl font-black text-[var(--n-50)]">Auto</p>
-            <p className="sp-caps text-[var(--n-600)]">Surge Pricing</p>
+            <p className="sp-font-display text-3xl font-black text-[#faf9f7]">Auto</p>
+            <p className="sp-caps text-zinc-400">Surge Pricing</p>
           </div>
           <div>
-            <p className="sp-font-display text-3xl font-black text-[var(--n-50)]">PDF</p>
-            <p className="sp-caps text-[var(--n-600)]">รายงานยอดขาย</p>
+            <p className="sp-font-display text-3xl font-black text-[#faf9f7]">PDF</p>
+            <p className="sp-caps text-zinc-400">รายงานยอดขาย</p>
           </div>
         </div>
       </div>

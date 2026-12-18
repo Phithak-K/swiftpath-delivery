@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 
 import { handleLoginCallback } from '@/lib/auth';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function CustomerLoginPage() {
+  const { baseDomain, activeRole, clearActiveRole, guardPortalClick } = useActiveSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -55,6 +58,12 @@ export default function CustomerLoginPage() {
     <div className="sp-auth-wrap">
       <div className="sp-auth-form-panel">
         <div style={{ maxWidth: '400px', width: '100%' }}>
+          <ActiveSessionBanner
+            activeRole={activeRole}
+            baseDomain={baseDomain}
+            onLoggedOut={clearActiveRole}
+            className="mb-6"
+          />
           <div className="sp-animate" style={{ marginBottom: '2.5rem' }}>
             <span className="sp-logo">Swift<span className="sp-logo-accent">Path</span></span>
           </div>
@@ -124,36 +133,36 @@ export default function CustomerLoginPage() {
           </div>
 
           <div className="sp-divider" style={{ marginTop: '2rem' }} />
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <a href={`//store.${process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'}/login`}>
-              <button className="sp-btn-ghost" style={{ fontSize: '0.8rem' }}>เข้าสู่ระบบร้านค้า</button>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <a href={`//store.${baseDomain}/login`} onClick={(e) => guardPortalClick(e, 'merchant')}>
+              <button type="button" className="sp-btn-ghost" style={{ fontSize: '0.8rem' }}>เข้าสู่ระบบร้านค้า</button>
             </a>
-            <a href={`//fleet.${process.env.NEXT_PUBLIC_BASE_DOMAIN || 'localhost:3000'}/login`}>
-              <button className="sp-btn-ghost" style={{ fontSize: '0.8rem' }}>เข้าสู่ระบบคนขับ</button>
+            <a href={`//fleet.${baseDomain}/login`} onClick={(e) => guardPortalClick(e, 'driver')}>
+              <button type="button" className="sp-btn-ghost" style={{ fontSize: '0.8rem' }}>เข้าสู่ระบบคนขับ</button>
             </a>
           </div>
         </div>
       </div>
 
       <div className="sp-auth-brand-panel">
-        <span className="sp-logo-dark">Swift<span className="sp-logo-accent">Path</span></span>
+        <span className="sp-logo-dark" style={{ color: '#faf9f7' }}>Swift<span className="sp-logo-accent">Path</span></span>
         <div>
           <p className="sp-caps" style={{ color: 'var(--brand-400)', marginBottom: '1rem' }}>Personal Courier</p>
-          <p className="sp-font-display sp-text-xl" style={{ fontWeight: 900, color: 'var(--n-50)', lineHeight: 1.1 }}>
+          <p className="sp-font-display sp-text-xl" style={{ fontWeight: 900, color: '#faf9f7', lineHeight: 1.1 }}>
             ส่งง่าย สบายใจ<br />ถึงไวทุกออเดอร์
           </p>
-          <p style={{ marginTop: '1.5rem', color: 'var(--n-500)', fontSize: '0.9rem', maxWidth: '32ch' }}>
+          <p style={{ marginTop: '1.5rem', color: '#d4d4d8', fontSize: '0.9rem', maxWidth: '32ch' }}>
             ระบบคำนวณราคาโปร่งใส และประกันภัยสินค้าทุกรายการเพื่อความปลอดภัยสูงสุด
           </p>
         </div>
         <div style={{ display: 'flex', gap: '2rem' }}>
           <div>
-            <p className="sp-font-display" style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--n-50)' }}>LIVE</p>
-            <p className="sp-caps" style={{ color: 'var(--n-600)' }}>Tracking</p>
+            <p className="sp-font-display" style={{ fontSize: '1.75rem', fontWeight: 900, color: '#faf9f7' }}>LIVE</p>
+            <p className="sp-caps" style={{ color: '#a1a1aa' }}>Tracking</p>
           </div>
           <div>
-            <p className="sp-font-display" style={{ fontSize: '1.75rem', fontWeight: 900, color: 'var(--n-50)' }}>Free</p>
-            <p className="sp-caps" style={{ color: 'var(--n-600)' }}>Insurance</p>
+            <p className="sp-font-display" style={{ fontSize: '1.75rem', fontWeight: 900, color: '#faf9f7' }}>Free</p>
+            <p className="sp-caps" style={{ color: '#a1a1aa' }}>Insurance</p>
           </div>
         </div>
       </div>

@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Shield, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import ActiveSessionBanner from '@/components/ActiveSessionBanner';
+import { useActiveSession } from '@/lib/useActiveSession';
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const { baseDomain, activeRole, clearActiveRole } = useActiveSession();
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
@@ -40,6 +43,12 @@ export default function AdminLoginPage() {
   return (
     <div className="sp-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'clamp(2rem, 6vw, 6rem)', maxWidth: '600px', width: '100%', margin: '0 auto' }}>
+        <ActiveSessionBanner
+          activeRole={activeRole}
+          baseDomain={baseDomain}
+          onLoggedOut={clearActiveRole}
+          className="mb-8"
+        />
         
         <div className="sp-animate" style={{ marginBottom: '4rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <Shield size={28} style={{ color: 'var(--brand-500)' }} />

@@ -63,7 +63,7 @@ export default function MerchantOrderSidebar({
       ) : (
         <div className="sp-card border border-dashed border-[var(--n-200)] bg-[var(--n-50)]">
           <div className="flex items-center gap-4">
-            <Clock size={20} className="sp-spinner text-[var(--brand-500)]" />
+            <Clock size={20} className="animate-pulse text-[var(--brand-500)] shrink-0" />
             <div>
               <p className="font-bold text-[var(--n-500)]">กำลังจับคู่คนขับ</p>
               <p className="text-xs text-[var(--n-400)]">โปรดรอสักครู่ ระบบกำลังกระจายงาน</p>
