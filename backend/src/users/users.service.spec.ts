@@ -160,4 +160,38 @@ describe('UsersService', () => {
       ).rejects.toThrow();
     });
   });
+
+  // ===== findOne() Tests =====
+  describe('findOne()', () => {
+    it('ควรคืนข้อมูลร้านที่สังกัดสำหรับ Driver และตัด password ออก', async () => {
+      mockPrismaService.driver.findUnique.mockResolvedValue({
+        id: 7,
+        name: 'สมชาย',
+        password: 'hashed-password',
+        merchantId: 2,
+        merchant: {
+          id: 2,
+          storeName: 'ร้านเจ๊พร วัสดุก่อสร้าง',
+          name: 'เจ๊พร',
+          phone: '0812345678',
+        },
+      });
+
+      const result = (await service.findOne(7, 'Driver')) as {
+        password?: string;
+        merchant?: { storeName?: string };
+      };
+
+      expect(mockPrismaService.driver.findUnique).toHaveBeenCalledWith({
+        where: { id: 7 },
+        include: {
+          merchant: {
+            select: { id: true, storeName: true, name: true, phone: true },
+          },
+        },
+      });
+      expect(result.password).toBeUndefined();
+      expect(result.merchant?.storeName).toBe('ร้านเจ๊พร วัสดุก่อสร้าง');
+    });
+  });
 });

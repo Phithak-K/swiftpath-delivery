@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle, LogOut, MapPin, Clock, Shield, Zap, TrendingUp, Navigation, CloudRain, User, Wallet, Package } from 'lucide-react';
+import { CheckCircle, LogOut, MapPin, Clock, Shield, Zap, TrendingUp, Navigation, CloudRain, User, Wallet, Package, Store } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 
 export default function DriverDashboard() {
@@ -11,6 +11,10 @@ export default function DriverDashboard() {
   const [orders, setOrders] = useState<any[]>([]);
   const [hotspots, setHotspots] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
+  const [driverProfile, setDriverProfile] = useState<{
+    merchantId?: number | null;
+    merchant?: { id: number; storeName?: string | null; name?: string | null; phone?: string | null } | null;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [accepting, setAccepting] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ type: 'error' | 'success'; msg: string } | null>(null);
@@ -37,14 +41,16 @@ export default function DriverDashboard() {
     const role = getCookie('role');
     if (!role || role !== 'Driver') { router.push('/login'); return; }
     try {
-      const [ordersRes, statsRes, hotRes] = await Promise.all([
+      const [ordersRes, statsRes, hotRes, meRes] = await Promise.all([
         fetch('/api/proxy/orders/driver/my-jobs'),
         fetch('/api/proxy/orders/stats/driver'),
         fetch('/api/proxy/weather/hotspots'),
+        fetch('/api/proxy/users/me'),
       ]);
       if (ordersRes.ok) setOrders(await ordersRes.json());
       if (statsRes.ok)  setStats(await statsRes.json());
       if (hotRes.ok)    setHotspots(await hotRes.json());
+      if (meRes.ok)     setDriverProfile(await meRes.json());
     } catch (err) { console.warn(err); }
     finally { setIsLoading(false); }
   }, [router]);
@@ -123,6 +129,22 @@ export default function DriverDashboard() {
         <div className="sp-animate mb-16">
           <span className="sp-section-eyebrow text-[var(--brand-500)]">DASHBOARD</span>
           <h1 className="sp-font-display sp-text-hero mt-2 text-[var(--n-900)]">รายงานวันนี้</h1>
+
+          {driverProfile && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {driverProfile.merchant ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[var(--brand-50)] text-[var(--brand-600)] border border-[var(--brand-200)]">
+                  <Store size={14} className="shrink-0" />
+                  สังกัดร้าน: {driverProfile.merchant.storeName || driverProfile.merchant.name || 'ร้านค้าพาร์ทเนอร์'}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--n-100)] text-[var(--n-600)] border border-[var(--n-200)]">
+                  <Store size={14} className="shrink-0" />
+                  สถานะ: คนขับอิสระ (ยังไม่ได้สังกัดร้าน)
+                </span>
+              )}
+            </div>
+          )}
           
           <div className="sp-kpi-row mt-10 mb-8">
             <div className="flex flex-col">

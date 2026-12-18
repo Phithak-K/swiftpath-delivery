@@ -96,12 +96,20 @@ export class UsersService {
 
   async findOne(id: number, role: string) {
     const delegate = this.getDelegate(role);
+    const isDriver = role?.toLowerCase() === 'driver';
     const user = await delegate.findUnique({
       where: { id },
+      ...(isDriver && {
+        include: {
+          merchant: {
+            select: { id: true, storeName: true, name: true, phone: true },
+          },
+        },
+      }),
     });
     if (!user)
       throw new NotFoundException(`User with ID ${id} not found in ${role}`);
-    
+
     // Remove sensitive data
     delete user.password;
     return user;

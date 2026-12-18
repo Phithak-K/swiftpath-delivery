@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { User, Phone, Mail, ArrowRight, CheckCircle, Truck, Info } from 'lucide-react';
+import { User, Phone, Mail, ArrowRight, CheckCircle, Truck, Info, Store } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 
@@ -143,9 +143,42 @@ export default function DriverProfilePage() {
         ) : (
           <>
             <form onSubmit={handleSubmit} className="sp-card sp-animate">
-              <div className="flex items-center gap-2 mb-6 p-3 bg-[var(--success-50)] text-[var(--success-700)] rounded-xl text-sm font-semibold">
+              <div className="flex items-center gap-2 mb-4 p-3 bg-[var(--success-50)] text-[var(--success-700)] rounded-xl text-sm font-semibold">
                 <CheckCircle size={18} /> ยืนยันตัวตนสำเร็จแล้ว (Driver)
               </div>
+
+              {profile?.merchant ? (
+                <div className="mb-6 p-3.5 rounded-xl bg-[var(--brand-50)] border border-[var(--brand-200)] flex items-start gap-3">
+                  <Store size={18} className="text-[var(--brand-600)] mt-0.5 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[var(--brand-600)]">สังกัดร้านค้าประจำ</p>
+                    <p className="text-sm font-extrabold text-[var(--n-900)] mt-0.5 break-words">
+                      {profile.merchant.storeName || profile.merchant.name || 'ร้านค้าพาร์ทเนอร์'}
+                    </p>
+                    {profile.merchant.phone && (
+                      <p className="text-xs text-[var(--n-600)] mt-0.5">
+                        โทรติดต่อร้าน:{' '}
+                        <a
+                          href={`tel:${profile.merchant.phone}`}
+                          className="font-bold text-[var(--brand-600)] underline"
+                        >
+                          {profile.merchant.phone}
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="mb-6 p-3.5 rounded-xl bg-[var(--n-50)] border border-[var(--n-200)] flex items-start gap-3">
+                  <Store size={18} className="text-[var(--n-500)] mt-0.5 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[var(--n-700)]">สถานะสังกัด: คนขับอิสระ (ยังไม่ได้ผูกกับร้านค้า)</p>
+                    <p className="text-xs text-[var(--n-500)] mt-0.5">
+                      หากเป็นคนขับประจำร้าน สามารถแจ้งอีเมลหรือเบอร์โทรให้ร้านค้ากดเพิ่มในเมนู “จัดการคนขับ” ได้เลย
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* ข้อมูลที่แก้ไขไม่ได้ */}
               <div className="flex flex-col sm:flex-row gap-4 mb-5">
