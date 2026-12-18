@@ -1,6 +1,7 @@
 'use client';
 
 import { Calendar, CheckCircle, Package, User } from 'lucide-react';
+import { isTinyMockPod } from '@/lib/pod';
 import { CustomerHistoryOrder } from './types';
 
 interface HistoryOrderListProps {
@@ -68,17 +69,23 @@ export default function HistoryOrderList({
 
               {order.proofOfDelivery && (
                 <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#fff', padding: '0.5rem', borderRadius: '8px', border: '1px solid var(--n-200)' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={
-                      order.proofOfDelivery.startsWith('http') || order.proofOfDelivery.startsWith('data:')
-                        ? order.proofOfDelivery
-                        : `${process.env.NEXT_PUBLIC_BACKEND_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8000' : 'https://project-wi39.onrender.com')}${order.proofOfDelivery.startsWith('/') ? '' : '/'}${order.proofOfDelivery}`
-                    }
-                    alt="Proof"
-                    style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '4px', border: '1px solid var(--n-200)' }}
-                    crossOrigin="anonymous"
-                  />
+                  {isTinyMockPod(order.proofOfDelivery) ? (
+                    <div style={{ width: '40px', height: '40px', borderRadius: '4px', border: '1px solid var(--n-200)', background: 'var(--success-bg)', color: 'var(--success-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <CheckCircle size={18} />
+                    </div>
+                  ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={
+                        order.proofOfDelivery.startsWith('http') || order.proofOfDelivery.startsWith('data:')
+                          ? order.proofOfDelivery
+                          : `${process.env.NEXT_PUBLIC_BACKEND_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8000' : 'https://project-wi39.onrender.com')}${order.proofOfDelivery.startsWith('/') ? '' : '/'}${order.proofOfDelivery}`
+                      }
+                      alt="Proof"
+                      style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '4px', border: '1px solid var(--n-200)' }}
+                      crossOrigin="anonymous"
+                    />
+                  )}
                   <div style={{ flex: 1 }}>
                     <p style={{ fontSize: '0.75rem', color: 'var(--n-700)', fontWeight: 600 }}>หลักฐานการส่งมอบ</p>
                     <p style={{ fontSize: '0.7rem', color: 'var(--n-500)' }}>อัปโหลดแล้ว</p>

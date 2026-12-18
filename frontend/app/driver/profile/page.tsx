@@ -148,7 +148,7 @@ export default function DriverProfilePage() {
               </div>
 
               {/* ข้อมูลที่แก้ไขไม่ได้ */}
-              <div className="flex gap-4 mb-5">
+              <div className="flex flex-col sm:flex-row gap-4 mb-5">
                 <div className="flex-1">
                   <label className="sp-label mb-2 block">อีเมล</label>
                   <input type="email" value={profile?.email} className="sp-input w-full bg-[var(--n-50)] text-[var(--n-500)]" disabled />
@@ -187,7 +187,7 @@ export default function DriverProfilePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4 mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                 <div>
                   <label className="sp-label mb-2 block">ประเภทรถ</label>
                   <select

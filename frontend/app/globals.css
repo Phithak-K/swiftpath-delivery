@@ -9,6 +9,7 @@
 ══════════════════════════════════════════════════════ */
 
 /* ── 1. DESIGN TOKENS ────────────────────────── */
+@layer base {
 :root {
   /* Brand — Logistics Orange (warm, authoritative, not neon) */
   --brand-50:    #fff3e5;
@@ -36,14 +37,23 @@
   --n-900:   oklch(15% 0.01 250);
 
   /* Semantic */
-  --success-bg:   #e6f4ea;
-  --success-text: #137333;
-  --error-bg:     #fce8e6;
-  --error-text:   #c5221f;
-  --warning-bg:   #fef7e0;
-  --warning-text: #b06000;
-  --info-bg:      #e8f0fe;
-  --info-text:    #1967d2;
+  --success-bg:    #e6f4ea;
+  --success-text:  #137333;
+  --success-50:    #e6f4ea;
+  --success-600:   #137333;
+  --success-700:   #137333;
+  --error-bg:      #fce8e6;
+  --error-text:    #c5221f;
+  --danger-bg:     #fce8e6;
+  --danger-border: rgba(197, 34, 31, 0.3);
+  --danger-text:   #c5221f;
+  --danger-500:    #c5221f;
+  --warning-bg:    #fef7e0;
+  --warning-text:  #b06000;
+  --info-bg:       #e8f0fe;
+  --info-text:     #1967d2;
+  --bg-panel:      #ffffff;
+  --bg-body:       #faf9f7;
 
   /* Typography */
   --font-display: var(--font-kanit), 'Tahoma', sans-serif;
@@ -71,7 +81,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+}
 
+@layer components {
 /* ── 3. TYPOGRAPHY UTILITIES ──────────────────── */
 .sp-font-display { font-family: var(--font-display); }
 
@@ -88,6 +100,7 @@ body {
   min-height: 100vh;
   background: var(--n-50);
   color: var(--n-900);
+  overflow-x: clip;
 }
 
 .sp-container {
@@ -135,6 +148,8 @@ body {
 }
 
 /* ── DRIVER NIGHT MODE ── */
+}
+@layer base {
 html.driver-dark {
   --brand-50: rgba(242, 90, 25, 0.14);
   --brand-100: rgba(242, 90, 25, 0.24);
@@ -153,13 +168,24 @@ html.driver-dark {
   --surface: #121212;
   --success-bg: rgba(34, 197, 94, 0.15);
   --success-text: #4ade80;
+  --success-50: rgba(34, 197, 94, 0.15);
+  --success-600: #4ade80;
+  --success-700: #4ade80;
   --error-bg: rgba(239, 68, 68, 0.15);
   --error-text: #f87171;
+  --danger-bg: rgba(239, 68, 68, 0.15);
+  --danger-border: rgba(248, 113, 113, 0.35);
+  --danger-text: #f87171;
+  --danger-500: #f87171;
   --warning-bg: rgba(245, 158, 11, 0.16);
   --warning-text: #fbbf24;
   --info-bg: rgba(59, 130, 246, 0.15);
   --info-text: #60a5fa;
+  --bg-panel: #1f1f1f;
+  --bg-body: #141414;
 }
+}
+@layer components {
 
 html.driver-dark .sp-page {
   background: var(--surface) !important;
@@ -185,7 +211,7 @@ html.driver-dark .sp-input {
 .sp-nav {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -384,6 +410,37 @@ html.driver-dark .sp-input {
   background: var(--n-50);
 }
 
+.sp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: var(--n-100);
+  color: var(--n-700);
+  border: 1.5px solid var(--n-200);
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+.sp-btn-secondary:hover:not(:disabled) {
+  background: var(--n-150);
+  border-color: var(--n-300);
+  color: var(--n-900);
+}
+html.driver-dark .sp-btn-secondary {
+  background: var(--n-150);
+  color: var(--n-800);
+  border-color: var(--n-300);
+}
+html.driver-dark .sp-btn-secondary:hover:not(:disabled) {
+  background: var(--n-200);
+  color: #ffffff;
+}
+
 .sp-btn-danger {
   display: inline-flex;
   align-items: center;
@@ -423,6 +480,7 @@ html.driver-dark .sp-input {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .sp-badge-pending   { background: var(--warning-bg);  color: var(--warning-text); }
 .sp-badge-accepted  { background: var(--info-bg);     color: var(--info-text); }
@@ -584,10 +642,10 @@ html.driver-dark .sp-input {
   z-index: 50;
   width: 360px;
   max-width: calc(100vw - 2rem);
-  background: var(--n-900);
+  background: #ffffff;
   border: 1px solid var(--n-200);
   border-radius: 1rem;
-  box-shadow: 0 8px 40px rgba(36, 28, 22, 0.12);
+  box-shadow: 0 8px 40px rgba(36, 28, 22, 0.14);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -606,7 +664,7 @@ html.driver-dark .sp-input {
   justify-content: space-between;
   padding: 0.875rem 1rem;
   background: var(--n-900);
-  color: var(--n-50);
+  color: #ffffff;
   flex-shrink: 0;
 }
 .sp-chat-messages {
@@ -618,12 +676,14 @@ html.driver-dark .sp-input {
   gap: 0.625rem;
   min-height: 260px;
   max-height: 420px;
+  background: var(--n-50);
 }
 .sp-chat-input-row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem;
+  background: #ffffff;
   border-top: 1px solid var(--n-150);
 }
 .sp-chat-input {
@@ -635,8 +695,10 @@ html.driver-dark .sp-input {
   font-family: inherit;
   outline: none;
   background: var(--n-50);
+  color: var(--n-900);
   transition: border-color var(--t-fast);
 }
+.sp-chat-input::placeholder { color: var(--n-400); }
 .sp-chat-input:focus { border-color: var(--brand-500); }
 
 .sp-msg { max-width: 78%; word-break: break-word; }
@@ -649,10 +711,37 @@ html.driver-dark .sp-input {
   font-size: 0.875rem;
   line-height: 1.5;
 }
-.sp-msg-self  .sp-msg-bubble { background: var(--n-900); color: var(--n-50); border-bottom-right-radius: 0.25rem; }
-.sp-msg-other .sp-msg-bubble { background: var(--n-100); color: var(--n-800); border-bottom-left-radius: 0.25rem; }
+.sp-msg-self  .sp-msg-bubble { background: var(--brand-solid); color: #ffffff; border-bottom-right-radius: 0.25rem; }
+.sp-msg-other .sp-msg-bubble { background: #ffffff; color: var(--n-900); border: 1px solid var(--n-200); border-bottom-left-radius: 0.25rem; }
 .sp-msg-time  { font-size: 0.6rem; color: var(--n-400); margin-top: 0.2rem; display: block; }
 .sp-msg-self  .sp-msg-time  { text-align: right; }
+
+html.driver-dark .sp-chat-panel {
+  background: var(--n-50);
+  border-color: var(--n-200);
+}
+html.driver-dark .sp-chat-header {
+  background: #121212;
+  color: #f5f5f5;
+  border-bottom: 1px solid var(--n-200);
+}
+html.driver-dark .sp-chat-messages {
+  background: #141414;
+}
+html.driver-dark .sp-chat-input-row {
+  background: var(--n-50);
+  border-top-color: var(--n-200);
+}
+html.driver-dark .sp-chat-input {
+  background: var(--n-100);
+  color: var(--n-900);
+  border-color: var(--n-300);
+}
+html.driver-dark .sp-msg-other .sp-msg-bubble {
+  background: var(--n-150);
+  color: var(--n-900);
+  border-color: var(--n-200);
+}
 
 /* ── 20. MOTION ───────────────────────────────── */
 @keyframes sp-in {
@@ -738,6 +827,8 @@ html.driver-dark .sp-input {
    A cohesive, responsive visual layer for every portal.
    ══════════════════════════════════════════════════════ */
 
+}
+@layer base {
 :root {
   --surface: #fffdfa;
   --surface-raised: rgba(255, 255, 255, 0.88);
@@ -759,6 +850,8 @@ body {
     radial-gradient(circle at 8% 0%, rgba(255, 126, 64, 0.08), transparent 28rem),
     var(--surface);
 }
+}
+@layer components {
 
 .sp-page {
   background:
@@ -1108,6 +1201,8 @@ body {
    เพิ่มมิติ เงา ลูกเล่น hover ให้ดูพรีเมียมและสบายตา
    ══════════════════════════════════════════════════════ */
 
+}
+@layer base {
 :root {
   /* Soft layered shadows */
   --sp-shadow-sm:      0 1px 2px rgba(41, 38, 34, 0.05), 0 1px 3px rgba(41, 38, 34, 0.07);
@@ -1120,6 +1215,8 @@ body {
 /* Smooth scrolling + text rendering */
 html { scroll-behavior: smooth; }
 body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+}
+@layer components {
 
 /* ── Cards: depth + gentle hover lift ── */
 
@@ -1240,7 +1337,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   font-weight: 900;
   line-height: 0.95;
   letter-spacing: -0.04em;
-  color: var(--n-50);
+  color: var(--n-900);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1674,6 +1771,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
    เลเยอร์นี้อยู่ท้ายสุด = เป็นตัวตัดสินสุดท้ายของ "ผิวสัมผัส" ทั้งระบบ
    ══════════════════════════════════════════════════════ */
 
+}
+@layer base {
 :root {
   /* Radius scale — ใช้ค่าเดียวกันทั้งแอป */
   --r-field: 12px;   /* input / select / textarea / ปุ่ม */
@@ -1698,6 +1797,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   --ease-spring: cubic-bezier(.22, 1.15, .36, 1);
   --ease-soft:   cubic-bezier(.32, .72, 0, 1);
 }
+}
+@layer components {
 
 /* ── 31.1 FIELDS — ทรงเดียวกันทุกพอร์ทัล ──────────────
    เดิม: หน้า auth มุมโค้ง 8px แต่ในแดชบอร์ด (.sp-page) เป็นมุมเหลี่ยม 0
@@ -2289,7 +2390,8 @@ form > .sp-input-wrap { min-width: 0; }
     padding-block: .45rem;
     row-gap: .4rem;
   }
-  .sp-nav > div { flex-wrap: wrap; justify-content: flex-end; }
+  .sp-nav > div { flex-wrap: wrap; }
+  .sp-nav > div:not(:first-child) { justify-content: flex-end; }
 }
 
 /* ── 34.3 ปุ่มไอคอนบน nav ให้เป็นวงกลมเหมือนที่อื่น ──
@@ -2346,10 +2448,14 @@ form > .sp-input-wrap { min-width: 0; }
       --n-400   #8c8883  →  3.5:1  ใช้กับ label เล็ก 10–12px ทั่วแอป
       --brand-600 #ef6c00 →  2.9:1  ใช้กับตัวเลข KPI และ eyebrow
    ══════════════════════════════════════════════════════ */
+}
+@layer base {
 :root {
   --n-400:     #757069;   /* ≈ 4.6:1 บนพื้นขาว */
   --brand-600: #b35200;   /* ≈ 4.9:1 บนพื้นขาว */
 }
+}
+@layer components {
 
 /* ══════════════════════════════════════════════════════
    36. ลูกเล่นเพิ่มเติม
@@ -2443,6 +2549,8 @@ html.driver-dark .sp-input:-webkit-autofill {
    คลาส .adm-* แทน style={{ ... }} ทั้งหมดใน app/admin/page.tsx
    อ้างอิง Design Tokens เดิม (Warm Industrial / Kanit)
    ══════════════════════════════════════════════════════ */
+}
+@layer base {
 :root {
   /* Accent สำหรับ KPI / badge ของ Admin */
   --adm-green:    oklch(65% 0.15 150);
@@ -2459,6 +2567,8 @@ html.driver-dark .sp-input:-webkit-autofill {
 
   --adm-overlay: rgba(0, 0, 0, 0.85);
 }
+}
+@layer components {
 
 /* ── 38.1 Loading / Nav ─────────────────────────────── */
 .adm-loading-caption { color: var(--n-500); }
@@ -2748,5 +2858,6 @@ html.driver-dark .sp-driver-bottom-nav {
   body:has(.sp-driver-bottom-nav) .sp-page {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
+}
 }
 

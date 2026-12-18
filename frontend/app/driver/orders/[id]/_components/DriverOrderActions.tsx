@@ -1,8 +1,10 @@
 'use client';
 
-import { Camera, CheckCircle, DollarSign, Zap } from 'lucide-react';
+import { useRef } from 'react';
+import { Camera, CheckCircle, DollarSign, ImagePlus, Zap } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import QRScanner from '@/components/QRScanner';
+import { createDemoPodDataUrl } from '@/lib/pod';
 import { DriverOrder, PaymentTab } from './types';
 
 interface DriverOrderActionsProps {
@@ -26,6 +28,27 @@ export default function DriverOrderActions({
   onUpdateStatus,
   onReportIssue,
 }: DriverOrderActionsProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const MAX_SIZE = 5 * 1024 * 1024;
+    if (file.size > MAX_SIZE) {
+      toast.error('รูปภาพใหญ่เกินไป กรุณาเลือกรูปไม่เกิน 5MB');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        onSetProofImage(reader.result);
+        toast.success('แนบภาพหลักฐานการส่งเรียบร้อยแล้ว');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <div className="sp-animate-d2">
       {order.status === 'ACCEPTED' && (
@@ -55,22 +78,49 @@ export default function DriverOrderActions({
           {proofImage ? (
             <div className="text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={proofImage} alt="Proof" className="max-h-[140px] mx-auto rounded-lg mb-4 border border-[var(--n-200)]" />
-              <button onClick={() => onSetProofImage(null)} className="sp-btn-touch-ghost text-xs py-2 px-4 rounded-full">ถ่ายใหม่</button>
+              <img
+                src={proofImage}
+                alt="Proof of Delivery"
+                className="w-full max-w-[280px] max-h-[180px] object-contain mx-auto rounded-xl mb-4 border border-[var(--n-200)] bg-white"
+              />
+              <button
+                type="button"
+                onClick={() => onSetProofImage(null)}
+                className="sp-btn-touch-ghost text-xs font-bold py-2 px-4 rounded-full cursor-pointer"
+              >
+                ถ่ายใหม่
+              </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => {
-                // ใช้ Base64 PNG ที่ถูกต้องเพื่อให้ Backend (firebase-storage.ts) อ่าน Regex ผ่าน
-                onSetProofImage('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
-                toast.success('บันทึกภาพหลักฐานสำเร็จ (Mock PNG)');
-              }}
-              className="w-full p-8 border-2 border-dashed border-[var(--n-300)] rounded-2xl bg-[var(--surface-raised)] text-[var(--n-500)] cursor-pointer flex flex-col items-center"
-            >
-              <Camera size={32} className="mb-2" />
-              <p className="text-xs">คลิกเพื่อจำลองการถ่ายรูปหลักฐาน (Demo)</p>
-            </button>
+            <div className="flex flex-col gap-2.5">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full p-6 border-2 border-dashed border-[var(--n-300)] rounded-2xl bg-[var(--surface-raised)] text-[var(--n-600)] cursor-pointer flex flex-col items-center hover:border-[var(--brand-500)] transition-colors"
+              >
+                <Camera size={28} className="mb-2 text-[var(--brand-500)]" />
+                <p className="text-sm font-bold text-[var(--n-900)]">ถ่ายรูป / เลือกรูปหลักฐาน</p>
+                <p className="text-xs text-[var(--n-500)] mt-0.5">รองรับกล้องมือถือหรือไฟล์ภาพ (ไม่เกิน 5MB)</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSetProofImage(createDemoPodDataUrl(order.trackingNumber));
+                  toast.success('สร้างภาพหลักฐานจำลอง (Demo POD) สำเร็จ');
+                }}
+                className="sp-btn-ghost w-full py-2.5 px-4 text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <ImagePlus size={14} /> ใช้ภาพหลักฐานจำลอง (Demo)
+              </button>
+            </div>
           )}
 
           <button

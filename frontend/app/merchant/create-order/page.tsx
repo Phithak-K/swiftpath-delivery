@@ -84,25 +84,49 @@ export default function CreateOrderPage() {
 
   // ── Weather Check ──
   const checkWeather = async () => {
-    if (!formData.city) return toast.error('กรุณาระบุเมือง/จังหวัดก่อน');
+    const hasCoords = Boolean(formData.lat.trim() && formData.lng.trim());
+    const city = formData.city.trim();
+    if (!hasCoords && !city) {
+      return toast.error('กรุณาระบุเมือง/จังหวัด หรือวางลิงก์พิกัด Google Maps ก่อน');
+    }
+
     setWeatherChecking(true);
     try {
-      const res = await fetch(`/api/proxy/weather/${encodeURIComponent(formData.city.trim())}`);
+      const endpoint = hasCoords
+        ? `/api/proxy/weather/coords?lat=${encodeURIComponent(formData.lat.trim())}&lng=${encodeURIComponent(formData.lng.trim())}${city ? `&city=${encodeURIComponent(city)}` : ''}`
+        : `/api/proxy/weather/${encodeURIComponent(city)}`;
+
+      const res = await fetch(endpoint);
       if (!res.ok) throw new Error('weather proxy err');
-      const data = (await res.json()) as { weather?: Array<{ main: string }> };
+
+      const data = (await res.json()) as {
+        weather?: Array<{ main: string; description?: string }>;
+        main?: { temp?: number };
+      };
+
       if (data.weather?.[0]) {
         const main = data.weather[0].main;
+        const description = data.weather[0].description;
+        const temp = typeof data.main?.temp === 'number' ? Math.round(data.main.temp) : undefined;
         const isRainy = ['Rain', 'Thunderstorm', 'Drizzle'].includes(main);
         const surge = isRainy ? itemsTotal * 0.20 : 0;
         let eta = 30;
-        if (formData.lat && formData.lng) {
+        if (hasCoords) {
           const dist = Math.sqrt(Math.pow(parseFloat(formData.lat) - 13.75, 2) + Math.pow(parseFloat(formData.lng) - 100.5, 2)) * 111;
           eta = Math.ceil(dist * 2) + 10 + (isRainy ? 15 : 0);
         }
-        setWeatherData({ main, surge, eta });
+        setWeatherData({ main, description, temp, surge, eta });
+        toast.success(
+          `สภาพอากาศ${hasCoords ? 'ตามพิกัด' : ` ${city}`}: ${description || main}${temp !== undefined ? ` (${temp}°C)` : ''}`,
+        );
+      } else {
+        toast.error('ไม่พบข้อมูลสภาพอากาศในพื้นที่นี้ กรุณาลองวางลิงก์พิกัด Google Maps หรือระบุชื่อจังหวัดใหม่');
       }
-    } catch { toast.error('ไม่สามารถดึงข้อมูลสภาพอากาศได้'); }
-    finally { setWeatherChecking(false); }
+    } catch {
+      toast.error('ไม่สามารถดึงข้อมูลสภาพอากาศได้ กรุณาลองใหม่อีกครั้ง');
+    } finally {
+      setWeatherChecking(false);
+    }
   };
 
   // ── Submit ──

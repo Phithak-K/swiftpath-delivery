@@ -1,5 +1,6 @@
 'use client';
 
+import { isTinyMockPod } from '@/lib/pod';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -259,16 +260,23 @@ export default function MerchantHistoryPage() {
 
                 {order.proofOfDelivery && (
                   <div className="mt-4 flex items-center gap-2 bg-white p-2 rounded-lg border border-[var(--n-200)]">
-                    <img 
-                      src={
-                        order.proofOfDelivery.startsWith('http') || order.proofOfDelivery.startsWith('data:') 
-                          ? order.proofOfDelivery 
-                          : `${process.env.NEXT_PUBLIC_BACKEND_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8000' : 'https://project-wi39.onrender.com')}${order.proofOfDelivery.startsWith('/') ? '' : '/'}${order.proofOfDelivery}`
-                      } 
-                      alt="Proof" 
-                      className="w-10 h-10 object-cover rounded border border-[var(--n-200)]" 
-                      crossOrigin="anonymous"
-                    />
+                    {isTinyMockPod(order.proofOfDelivery) ? (
+                      <div className="w-10 h-10 rounded border border-[var(--n-200)] bg-[var(--success-bg)] text-[var(--success-text)] flex items-center justify-center shrink-0">
+                        <CheckCircle size={18} />
+                      </div>
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={
+                          order.proofOfDelivery.startsWith('http') || order.proofOfDelivery.startsWith('data:')
+                            ? order.proofOfDelivery
+                            : `${process.env.NEXT_PUBLIC_BACKEND_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8000' : 'https://project-wi39.onrender.com')}${order.proofOfDelivery.startsWith('/') ? '' : '/'}${order.proofOfDelivery}`
+                        }
+                        alt="Proof"
+                        className="w-10 h-10 object-cover rounded border border-[var(--n-200)]"
+                        crossOrigin="anonymous"
+                      />
+                    )}
                     <div className="flex-1">
                       <p className="text-xs text-[var(--n-700)] font-semibold">หลักฐานการส่งมอบ</p>
                       <p className="text-[0.7rem] text-[var(--n-500)]">อัปโหลดแล้ว</p>

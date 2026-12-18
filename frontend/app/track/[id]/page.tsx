@@ -261,36 +261,36 @@ export default function TrackingDetailPage() {
 
           {/* Progress Bar */}
           {order.status !== 'CANCELLED' && (
-            <div className="mt-10 relative">
-              <div className="absolute top-6 left-6 right-6 h-0.5 bg-[var(--n-100)] z-0" />
+            <div className="mt-8 sm:mt-10 relative">
+              <div className="absolute top-[18px] sm:top-6 left-[10%] right-[10%] h-0.5 bg-[var(--n-100)] z-0" />
               <div 
-                className={`absolute top-6 left-6 h-0.5 bg-[var(--brand-500)] transition-[width] duration-500 ease-out z-[1] ${
-                  currentStatusIndex <= 0 
-                    ? 'w-0' 
-                    : currentStatusIndex === 1 
-                    ? 'w-1/4' 
-                    : currentStatusIndex === 2 
-                    ? 'w-2/4' 
-                    : currentStatusIndex === 3 
-                    ? 'w-3/4' 
-                    : 'w-full'
+                className={`absolute top-[18px] sm:top-6 left-[10%] h-0.5 bg-[var(--brand-500)] transition-[width] duration-500 ease-out z-[1] ${
+                  currentStatusIndex <= 0
+                    ? 'w-0'
+                    : currentStatusIndex === 1
+                    ? 'w-[20%]'
+                    : currentStatusIndex === 2
+                    ? 'w-[40%]'
+                    : currentStatusIndex === 3
+                    ? 'w-[60%]'
+                    : 'w-[80%]'
                 }`}
               />
               
-              <div className="flex justify-between relative z-[2]">
+              <div className="flex justify-between relative z-[2] gap-1">
                 {statuses.map((step, index) => {
                   const isActive = index <= currentStatusIndex;
                   const Icon = step.icon;
                   return (
-                    <div key={step.key} className="flex flex-col items-center gap-3 w-20">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+                    <div key={step.key} className="flex flex-col items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                      <div className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
                         isActive 
                           ? 'bg-[var(--brand-500)] text-white border-none' 
                           : 'bg-white text-[var(--n-400)] border-2 border-[var(--n-200)]'
                       }`}>
-                        <Icon size={20} />
+                        <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
-                      <span className={`text-xs font-semibold text-center leading-tight ${
+                      <span className={`text-[10px] sm:text-xs font-semibold text-center leading-tight break-words ${
                         isActive ? 'text-[var(--n-900)]' : 'text-[var(--n-400)]'
                       }`}>
                         {step.label}
@@ -331,7 +331,7 @@ export default function TrackingDetailPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-6">
           
           {/* Map Section */}
           <div className="sp-card sp-stagger p-0 overflow-hidden flex flex-col bg-white">

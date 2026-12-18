@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Package, Clock, ArrowLeft, CheckCircle2, Banknote } from 'lucide-react';
+import { isTinyMockPod } from '@/lib/pod';
 
 export default function DriverHistoryPage() {
   const [history, setHistory] = useState<any[]>([]);
@@ -43,14 +44,14 @@ export default function DriverHistoryPage() {
   return (
     <div className="sp-page min-h-screen flex flex-col">
       <nav className="sp-nav p-0">
-        <div className="max-w-[800px] mx-auto w-full flex items-center h-full px-6">
+        <div className="max-w-[800px] mx-auto w-full flex items-center justify-start h-full px-4 sm:px-6">
           <Link href="/driver" className="flex items-center gap-2 text-[var(--n-600)] font-bold text-sm uppercase">
             <ArrowLeft size={16} /> กลับหน้าหลัก
           </Link>
         </div>
       </nav>
 
-      <main className="max-w-[800px] mx-auto py-12 px-6 w-full flex-1">
+      <main className="max-w-[800px] mx-auto py-12 px-4 sm:px-6 w-full flex-1">
         <div className="sp-animate-d1 mb-10">
           <span className="sp-section-eyebrow text-[var(--brand-600)]">YOUR ACTIVITY</span>
           <h1 className="sp-font-display font-black text-3xl sm:text-4xl md:text-5xl leading-none mt-2 tracking-tight text-[var(--n-900)]">
@@ -59,22 +60,22 @@ export default function DriverHistoryPage() {
         </div>
 
         {/* KPI Stats */}
-        <div className="sp-animate-d1 grid grid-cols-2 gap-4 mb-12">
-          <div className="sp-card p-6 border border-[var(--n-200)]">
+        <div className="sp-animate-d1 grid grid-cols-2 gap-3 sm:gap-4 mb-12">
+          <div className="sp-card p-4 sm:p-6 min-w-0 border border-[var(--n-200)]">
             <div className="flex items-center gap-2 text-[var(--n-600)] mb-2">
-              <CheckCircle2 size={16} />
+              <CheckCircle2 size={16} className="shrink-0" />
               <span className="sp-caps">งานที่ส่งสำเร็จ</span>
             </div>
-            <p className="sp-font-display text-3xl font-black text-[var(--n-900)]">
-              {stats.totalDelivered} <span className="text-base text-[var(--n-500)] font-semibold">งาน</span>
+            <p className="sp-font-display text-xl sm:text-3xl font-black text-[var(--n-900)] break-words">
+              {stats.totalDelivered} <span className="text-sm sm:text-base text-[var(--n-500)] font-semibold">งาน</span>
             </p>
           </div>
-          <div className="sp-card p-6 bg-[var(--brand-50)] border border-[var(--brand-200)]">
+          <div className="sp-card p-4 sm:p-6 min-w-0 bg-[var(--brand-50)] border border-[var(--brand-200)]">
             <div className="flex items-center gap-2 text-[var(--brand-700)] mb-2">
-              <Banknote size={16} />
+              <Banknote size={16} className="shrink-0" />
               <span className="sp-caps">ยอดเงินสด (COD) รวม</span>
             </div>
-            <p className="sp-font-display text-3xl font-black text-[var(--brand-800)]">
+            <p className="sp-font-display text-xl sm:text-3xl font-black text-[var(--brand-800)] break-words">
               ฿{stats.totalCashCollected.toLocaleString()}
             </p>
           </div>
@@ -94,14 +95,14 @@ export default function DriverHistoryPage() {
         ) : (
           <div className="sp-animate-d2 flex flex-col gap-4">
             {history.map(order => (
-              <div key={order.id} className="sp-card p-6 flex flex-wrap items-center justify-between gap-6 border border-[var(--n-200)]">
-                <div className="flex items-start gap-5">
+              <div key={order.id} className="sp-card p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 sm:gap-6 border border-[var(--n-200)]">
+                <div className="flex items-start gap-3.5 sm:gap-5 min-w-0 flex-1">
                   <div className="w-12 h-12 bg-[var(--brand-50)] rounded-lg flex items-center justify-center text-[var(--brand-600)] shrink-0">
                     <Package size={20} />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1 break-words">
                     <p className="sp-mono font-bold text-[var(--brand-600)] text-sm">{order.trackingNumber}</p>
-                    <p className="text-[var(--n-900)] text-lg mt-0.5 font-bold">{order.productName}</p>
+                    <p className="text-[var(--n-900)] text-base sm:text-lg mt-0.5 font-bold">{order.productName}</p>
                     <p className="text-[var(--n-500)] text-sm mt-1">
                       ผู้รับ: {order.receiverName} ({order.receiverPhone})
                     </p>
@@ -110,7 +111,7 @@ export default function DriverHistoryPage() {
                     </p>
                   </div>
                 </div>
-                <div className="text-right flex flex-col items-end gap-2">
+                <div className="text-right flex flex-col items-end gap-2 shrink-0">
                   <p className="sp-font-display font-black text-xl text-[var(--n-900)]">
                     ฿{(order.totalPrice || order.price)?.toLocaleString()}
                   </p>
@@ -118,11 +119,22 @@ export default function DriverHistoryPage() {
                     ส่งสำเร็จ
                   </p>
                   {order.proofOfDelivery && (
-                    <img 
-                      src={order.proofOfDelivery} 
-                      alt="POD" 
-                      className="w-[60px] h-[60px] object-cover rounded-md border border-[var(--n-200)] mt-2" 
-                    />
+                    isTinyMockPod(order.proofOfDelivery) ? (
+                      <div
+                        title="ยืนยันหลักฐานการส่งมอบแล้ว (Demo)"
+                        className="w-[60px] h-[60px] rounded-md border border-[var(--n-200)] bg-[var(--success-bg)] text-[var(--success-text)] flex flex-col items-center justify-center gap-0.5 mt-2"
+                      >
+                        <CheckCircle2 size={18} />
+                        <span className="text-[10px] font-extrabold leading-none">POD</span>
+                      </div>
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={order.proofOfDelivery}
+                        alt="POD"
+                        className="w-[60px] h-[60px] object-cover rounded-md border border-[var(--n-200)] mt-2"
+                      />
+                    )
                   )}
                 </div>
               </div>

@@ -164,7 +164,7 @@ export default function CatalogPage() {
           {/* ── New Product Form ── */}
           {editingId === 'new' && (
             <div className="py-5 px-6 border-b border-[var(--n-150)] bg-[var(--brand-50)]">
-              <div className="grid grid-cols-[2fr_1fr_1fr] gap-3 mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr_1fr] gap-3 mb-3">
                 <div className="sp-field">
                   <label className="sp-label">ชื่อสินค้า *</label>
                   <input type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
@@ -206,7 +206,7 @@ export default function CatalogPage() {
                   {editingId === product.id ? (
                     // ── Edit Row ──
                     <div className="py-4 px-6 border-b border-[var(--n-100)] bg-[oklch(97%_0.01_250)]">
-                      <div className="grid grid-cols-[2fr_1fr_1fr] gap-3 mb-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr_1fr] gap-3 mb-3">
                         <input type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="sp-input" />
                         <input type="text" value={form.unit} onChange={e => setForm({ ...form, unit: e.target.value })} className="sp-input" placeholder="หน่วย" />
                         <input type="number" min="0" step="0.01" value={form.defaultPrice} onChange={e => setForm({ ...form, defaultPrice: e.target.value })} className="sp-input" />

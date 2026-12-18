@@ -171,7 +171,7 @@ export default function DriverWalletPage() {
                     key={p}
                     id={`preset-${p}`}
                     onClick={() => { setAmount(p); setCustomAmount(''); }}
-                    className={`p-3 rounded-xl font-bold text-sm cursor-pointer transition-all ${amount === p && !customAmount ? 'border-2 border-[var(--brand-500)] bg-[var(--brand-50)] text-[var(--brand-600)]' : 'border border-[var(--n-700)] bg-transparent text-[var(--n-200)]'}`}
+                    className={`p-3 rounded-xl font-bold text-sm cursor-pointer transition-all ${amount === p && !customAmount ? 'border-2 border-[var(--brand-500)] bg-[var(--brand-50)] text-[var(--brand-600)]' : 'border border-[var(--n-300)] bg-[var(--n-50)] text-[var(--n-800)] hover:border-[var(--brand-400)]'}`}
                   >
                     ฿{p.toLocaleString()}
                   </button>
@@ -198,16 +198,16 @@ export default function DriverWalletPage() {
               </div>
             )}
 
-            <div className="sp-card bg-[var(--n-50)] border border-[var(--n-700)] mb-5">
-              <div className="flex justify-between text-sm text-[var(--n-500)] mb-2">
+            <div className="sp-card bg-[var(--n-50)] border border-[var(--n-200)] mb-5">
+              <div className="flex justify-between text-sm text-[var(--n-600)] mb-2">
                 <span>ยอดเงินปัจจุบัน</span>
-                <span>฿{balance?.toLocaleString()}</span>
+                <span className="font-semibold text-[var(--n-900)]">฿{balance?.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between text-sm text-[var(--n-500)] mb-2">
+              <div className="flex justify-between text-sm text-[var(--n-600)] mb-2">
                 <span>จำนวนที่เติม</span>
-                <span className="font-bold text-[var(--brand-500)]">+฿{finalAmount?.toLocaleString()}</span>
+                <span className="font-bold text-[var(--brand-600)]">+฿{finalAmount?.toLocaleString()}</span>
               </div>
-              <div className="h-[1px] bg-[var(--n-700)] my-2.5" />
+              <div className="h-[1px] bg-[var(--n-200)] my-2.5" />
               <div className="flex justify-between font-extrabold text-[var(--n-900)]">
                 <span>ยอดใหม่โดยประมาณ</span>
                 <span>฿{((balance || 0) + (finalAmount || 0)).toLocaleString()}</span>

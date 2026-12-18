@@ -80,18 +80,18 @@ export default function DriverDashboard() {
           <span className="sp-logo">Swift<span className="sp-logo-accent">Path</span></span>
           <span className="sp-caps text-[var(--n-500)] border-l border-[var(--n-200)] pl-3">Fleet</span>
         </div>
-        <div className="flex items-center gap-4">
-          <Link href="/driver/radar" className="sp-btn-primary px-3.5 py-1.5 text-xs uppercase flex items-center gap-1.5">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Link href="/driver/radar" className="hidden sm:inline-flex sp-btn-primary px-3.5 py-1.5 text-xs uppercase items-center gap-1.5">
             <Navigation size={12} /> เรดาร์
           </Link>
-          <Link href="/driver/route" className="flex items-center gap-1.5 text-[var(--brand-600)] text-xs uppercase font-bold no-underline hover:text-[var(--brand-700)]">
+          <Link href="/driver/route" className="hidden sm:inline-flex items-center gap-1.5 text-[var(--brand-600)] text-xs uppercase font-bold no-underline hover:text-[var(--brand-700)]">
             <Navigation size={12} /> เส้นทาง
           </Link>
-          <Link href="/driver/history" className="flex items-center gap-1.5 text-[var(--n-600)] text-xs uppercase font-bold no-underline hover:text-[var(--n-900)]">
+          <Link href="/driver/history" className="hidden sm:inline-flex items-center gap-1.5 text-[var(--n-600)] text-xs uppercase font-bold no-underline hover:text-[var(--n-900)]">
             ประวัติ
           </Link>
           <ThemeToggle />
-          <Link href="/driver/wallet" className="flex text-[var(--n-600)] hover:text-[var(--n-900)]" aria-label="กระเป๋าเงิน">
+          <Link href="/driver/wallet" className="hidden sm:inline-flex text-[var(--n-600)] hover:text-[var(--n-900)]" aria-label="กระเป๋าเงิน">
             <Wallet size={16} />
           </Link>
           <Link href="/driver/profile" className="flex text-[var(--n-600)] hover:text-[var(--n-900)]" aria-label="โปรไฟล์">
@@ -172,7 +172,7 @@ export default function DriverDashboard() {
 
         {/* ── Assigned Orders ── */}
         <div className="sp-animate-d2">
-          <div className="sp-section-divider mb-8" />
+          {hotspots.length > 0 && <div className="sp-section-divider mb-8" />}
           <div className="flex justify-between items-end mb-8">
             <div>
               <p className="sp-caps text-[var(--n-500)]">ACTIVE</p>

@@ -21,7 +21,7 @@ export default function OrderSummarySection({
   onChangeForm,
 }: OrderSummarySectionProps) {
   return (
-    <div className="grid grid-cols-2 gap-6 mb-10">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
       <div className="sp-card flex flex-col gap-4 bg-white">
         <h3 className="sp-caps text-[var(--n-400)]">บริการเสริม</h3>
         <div className="sp-checkbox">
@@ -40,7 +40,11 @@ export default function OrderSummarySection({
           <div className={`p-3 rounded-lg text-[0.8rem] flex gap-2 ${weatherData.surge > 0 ? 'bg-[var(--warning-bg)] text-[var(--warning-text)]' : 'bg-[var(--success-bg)] text-[var(--success-text)]'}`}>
             {weatherData.surge > 0 ? <CloudRain size={16} /> : <CheckCircle size={16} />}
             <div>
-              <span className="font-bold">{weatherData.main}</span>: {weatherData.surge > 0 ? `Surge +฿${weatherData.surge.toFixed(0)}` : 'ไม่มีค่าเพิ่ม'}
+              <span className="font-bold">
+                {weatherData.description || weatherData.main}
+                {weatherData.temp !== undefined ? ` (${weatherData.temp}°C)` : ''}
+              </span>
+              : {weatherData.surge > 0 ? `Surge +฿${weatherData.surge.toFixed(0)}` : 'ไม่มีค่าเพิ่ม'}
               <div className="opacity-80 text-[0.7rem]">ETA ≈ {weatherData.eta} นาที</div>
             </div>
           </div>
@@ -51,25 +55,25 @@ export default function OrderSummarySection({
         <h3 className="sp-caps text-[var(--n-600)] mb-5">สรุปยอดชำระ</h3>
         <div className="flex flex-col gap-2">
           {items.map((item, idx) => (
-            <div key={idx} className="flex justify-between text-[0.8rem]">
-              <span className="text-[var(--n-500)]">{item.productName || `รายการ ${idx + 1}`} ×{item.quantity}</span>
-              <span className="text-[var(--n-200)]">฿{((Number(item.unitPrice) || 0) * (Number(item.quantity) || 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+            <div key={idx} className="flex justify-between gap-3 text-[0.8rem]">
+              <span className="text-[var(--n-600)]">{item.productName || `รายการ ${idx + 1}`} ×{item.quantity}</span>
+              <span className="text-[var(--n-900)] font-semibold shrink-0">฿{((Number(item.unitPrice) || 0) * (Number(item.quantity) || 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
             </div>
           ))}
-          <div className="h-px bg-[var(--n-700)] my-1" />
+          <div className="h-px bg-[var(--n-200)] my-1" />
           {surgeAmount > 0 && (
             <div className="flex justify-between text-[0.8rem]">
-              <span className="text-[var(--n-500)]">Surge ({weatherData?.main})</span>
-              <span className="text-[var(--brand-400)]">+฿{surgeAmount.toFixed(0)}</span>
+              <span className="text-[var(--n-600)]">Surge ({weatherData?.description || weatherData?.main})</span>
+              <span className="text-[var(--brand-600)] font-semibold">+฿{surgeAmount.toFixed(0)}</span>
             </div>
           )}
           {formData.hasInsurance && (
             <div className="flex justify-between text-[0.8rem]">
-              <span className="text-[var(--n-500)]">ประกันภัย</span>
-              <span className="text-[oklch(65%_0.12_270)]">+฿50</span>
+              <span className="text-[var(--n-600)]">ประกันภัย</span>
+              <span className="text-[oklch(55%_0.15_270)] font-semibold">+฿50</span>
             </div>
           )}
-          <div className="h-px bg-[var(--n-700)] my-1" />
+          <div className="h-px bg-[var(--n-200)] my-1" />
           <div className="flex justify-between items-baseline">
             <span className="sp-caps text-[var(--n-500)]">รวมสุทธิ</span>
             <span className="sp-font-display text-[1.75rem] font-black text-[var(--n-900)]">

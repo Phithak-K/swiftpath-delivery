@@ -12,7 +12,7 @@ import {
 export default function MerchantDashboard() {
   const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
-  const [stats, setStats] = useState({ pending: 0, shipping: 0, delivered: 0, todaySales: 0 });
+  const [stats, setStats] = useState({ pending: 0, shipping: 0, delivered: 0, totalSales: 0 });
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{msg: string, type: 'success'|'error'} | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -38,21 +38,18 @@ export default function MerchantDashboard() {
         const ordersList = resData.data || [];
         setOrders(ordersList);
         
-        let pending = 0, shipping = 0, delivered = 0, todaySales = 0;
-        const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' });
-        
+        let pending = 0, shipping = 0, delivered = 0, totalSales = 0;
+
         ordersList.forEach((o: any) => {
           if (o.status === 'PENDING') pending++;
           if (['ACCEPTED', 'PICKED_UP', 'SHIPPING'].includes(o.status)) shipping++;
           if (o.status === 'DELIVERED') {
             delivered++;
-            if (new Date(o.updatedAt).toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' }) === today) {
-              todaySales += Number(o.totalPrice || o.price || 0);
-            }
+            totalSales += Number(o.totalPrice || o.price || 0);
           }
         });
-        
-        setStats({ pending, shipping, delivered, todaySales });
+
+        setStats({ pending, shipping, delivered, totalSales });
       }
     } catch (err) {
       console.error(err);
@@ -151,7 +148,7 @@ export default function MerchantDashboard() {
             <span className="sp-section-eyebrow text-[var(--brand-600)]">DASHBOARD</span>
             <h1 className="sp-font-display sp-text-hero mt-2 text-[var(--n-900)]">ออเดอร์วันนี้</h1>
             <p className="text-[var(--n-600)] text-base mt-4 uppercase tracking-wider font-semibold">
-              ยอดขายสะสม <Link href="/merchant/stats" className="text-[var(--brand-600)] font-black ml-2 text-xl no-underline">฿{stats.todaySales.toLocaleString()}</Link>
+              ยอดขายสะสม <Link href="/merchant/stats" className="text-[var(--brand-600)] font-black ml-2 text-xl no-underline">฿{stats.totalSales.toLocaleString()}</Link>
             </p>
           </div>
           <div className="flex gap-3 flex-wrap items-center">
@@ -193,7 +190,7 @@ export default function MerchantDashboard() {
             <div className="sp-stat-number sp-font-display text-[oklch(60%_0.15_260)]">{stats.shipping}</div>
           </div>
           <div className="flex flex-col">
-            <span className="sp-stat-label text-[var(--success-text)]">สำเร็จวันนี้</span>
+            <span className="sp-stat-label text-[var(--success-text)]">ส่งสำเร็จทั้งหมด</span>
             <div className="sp-stat-number sp-font-display text-[var(--success-text)]">{stats.delivered}</div>
           </div>
           <div className="flex flex-col border-l-2 border-[var(--n-200)] pl-8">
@@ -247,9 +244,9 @@ export default function MerchantDashboard() {
                         {order.status === 'PENDING' && !order.driverId && (
                           <button
                             onClick={() => setAssignModal({ orderId: order.id, trackingNumber: order.trackingNumber })}
-                            className="bg-[var(--n-50)] border border-[var(--n-300)] text-[var(--n-700)] py-1.5 px-3 text-[0.7rem] font-extrabold uppercase cursor-pointer flex items-center gap-1.5 rounded-md"
+                            className="bg-[var(--n-50)] border border-[var(--n-300)] text-[var(--n-700)] py-1.5 px-3 text-[0.7rem] font-extrabold uppercase cursor-pointer flex items-center gap-1.5 rounded-md whitespace-nowrap shrink-0"
                           >
-                            <UserCheck size={14} /> มอบหมาย
+                            <UserCheck size={14} className="shrink-0" /> มอบหมาย
                           </button>
                         )}
                         <Link href={`/merchant/orders/${order.id}`}>

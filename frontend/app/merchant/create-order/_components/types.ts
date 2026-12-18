@@ -16,6 +16,8 @@ export interface Product {
 
 export interface WeatherData {
   main: string;
+  description?: string;
+  temp?: number;
   surge: number;
   eta: number;
 }

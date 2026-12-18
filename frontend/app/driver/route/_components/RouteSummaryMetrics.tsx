@@ -15,30 +15,30 @@ export default function RouteSummaryMetrics({
   return (
     <>
       {/* ── Key Metrics & Savings Highlight Banner ── */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="sp-card p-4 rounded-xl border border-[var(--n-200)] bg-[var(--n-50)] text-center">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="sp-card p-3 sm:p-4 min-w-0 rounded-xl border border-[var(--n-200)] bg-[var(--n-50)] text-center">
           <span className="text-[11px] font-bold text-[var(--n-500)] uppercase tracking-wider block">
             จำนวนจุดส่ง
           </span>
-          <span className="sp-font-display text-2xl font-black text-[var(--n-900)] mt-1 block">
+          <span className="sp-font-display text-lg sm:text-2xl font-black text-[var(--n-900)] mt-1 block break-words">
             {data.totalStops} <span className="text-xs font-normal text-[var(--n-500)]">จุด</span>
           </span>
         </div>
 
-        <div className="sp-card p-4 rounded-xl border border-[var(--n-200)] bg-[var(--n-50)] text-center">
+        <div className="sp-card p-3 sm:p-4 min-w-0 rounded-xl border border-[var(--n-200)] bg-[var(--n-50)] text-center">
           <span className="text-[11px] font-bold text-[var(--n-500)] uppercase tracking-wider block">
             ระยะทางรวม
           </span>
-          <span className="sp-font-display text-2xl font-black text-[var(--brand-600)] mt-1 block">
+          <span className="sp-font-display text-lg sm:text-2xl font-black text-[var(--brand-600)] mt-1 block break-words">
             {data.totalDistanceKm} <span className="text-xs font-normal text-[var(--n-500)]">กม.</span>
           </span>
         </div>
 
-        <div className="sp-card p-4 rounded-xl border border-[var(--n-200)] bg-[var(--n-50)] text-center">
+        <div className="sp-card p-3 sm:p-4 min-w-0 rounded-xl border border-[var(--n-200)] bg-[var(--n-50)] text-center">
           <span className="text-[11px] font-bold text-[var(--n-500)] uppercase tracking-wider block">
             เวลาประมาณการ
           </span>
-          <span className="sp-font-display text-2xl font-black text-[var(--n-900)] mt-1 block">
+          <span className="sp-font-display text-lg sm:text-2xl font-black text-[var(--n-900)] mt-1 block break-words">
             ~{data.totalEstimatedDurationMin} <span className="text-xs font-normal text-[var(--n-500)]">นาที</span>
           </span>
         </div>
@@ -81,7 +81,7 @@ export default function RouteSummaryMetrics({
 
           <button
             onClick={onOpenGoogleMaps}
-            className="sp-btn-primary px-6 py-4 rounded-xl font-black text-sm flex items-center justify-center gap-2.5 shadow-lg hover:shadow-xl transition-all cursor-pointer whitespace-nowrap"
+            className="sp-btn-primary px-5 py-3.5 sm:px-6 sm:py-4 rounded-xl font-black text-sm flex items-center justify-center gap-2.5 shadow-lg hover:shadow-xl transition-all cursor-pointer w-full sm:w-auto text-center whitespace-normal sm:whitespace-nowrap"
           >
             <ExternalLink size={18} />
             เปิด Google Maps นำทางทั้งหมด

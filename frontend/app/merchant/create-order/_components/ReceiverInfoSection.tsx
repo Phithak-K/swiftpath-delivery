@@ -22,7 +22,7 @@ export default function ReceiverInfoSection({
       <h3 className="sp-caps text-[var(--n-400)] mb-5 flex items-center gap-2">
         <User size={14} /> ข้อมูลผู้รับ
       </h3>
-      <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div className="sp-field">
           <label className="sp-label">ชื่อผู้รับ</label>
           <input
@@ -54,7 +54,7 @@ export default function ReceiverInfoSection({
           value={formData.city}
           onChange={e => onChangeForm({ ...formData, city: e.target.value })}
           className="sp-input"
-          placeholder="เช่น Bangkok, Chiang Mai"
+          placeholder="เช่น กรุงเทพมหานคร, ภูเก็ต, Chiang Mai"
         />
       </div>
       <div className="sp-field mb-4">
@@ -87,7 +87,11 @@ export default function ReceiverInfoSection({
           onChange={(e) => {
             const link = e.target.value;
             if (!link) return;
-            const match = link.match(/@?(-?\d+\.\d+),(-?\d+\.\d+)/) || link.match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+            const match =
+              link.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ||
+              link.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+              link.match(/[?&](?:q|ll|destination)=(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+              link.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
             if (match) {
               onChangeForm({ ...formData, lat: match[1], lng: match[2] });
               e.target.value = '';
@@ -96,7 +100,7 @@ export default function ReceiverInfoSection({
           }}
         />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="sp-field">
           <label className="sp-label">Latitude (ไม่บังคับ)</label>
           <input

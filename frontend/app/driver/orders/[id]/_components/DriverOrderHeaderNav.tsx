@@ -29,9 +29,10 @@ export default function DriverOrderHeaderNav({
         onClick={onOpenChat}
         disabled={!chatPeer}
         title={chatPeer ? `แชทกับ${chatPeer.role === 'Customer' ? 'ลูกค้า' : 'ร้านค้า'}` : 'ยังไม่มีคู่สนทนาสำหรับออเดอร์นี้'}
-        className={`sp-btn-brand w-10 h-10 rounded-full p-0 flex items-center justify-center ${chatPeer ? 'opacity-100 cursor-pointer' : 'opacity-40 cursor-not-allowed'}`}
+        aria-label={chatPeer ? `แชทกับ${chatPeer.role === 'Customer' ? 'ลูกค้า' : 'ร้านค้า'}` : 'ยังไม่มีคู่สนทนาสำหรับออเดอร์นี้'}
+        className={`sp-btn-brand sp-btn-icon p-0 rounded-full flex items-center justify-center text-white ${chatPeer ? 'opacity-100 cursor-pointer' : 'opacity-40 cursor-not-allowed'}`}
       >
-        <MessageSquare size={18} />
+        <MessageSquare size={18} className="shrink-0" />
       </button>
     </nav>
   );

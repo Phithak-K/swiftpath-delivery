@@ -44,7 +44,7 @@ export default function CustomerLoginPage() {
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'clamp(2rem, 6vw, 6rem)', maxWidth: '600px', width: '100%', margin: '0 auto' }}>
         
         <div className="sp-animate" style={{ marginBottom: '4rem' }}>
-          <span className="sp-logo-dark" style={{ fontSize: '1.5rem' }}>Swift<span className="sp-logo-accent">Path</span></span>
+          <span className="sp-logo" style={{ fontSize: '1.5rem' }}>Swift<span className="sp-logo-accent">Path</span></span>
           <div style={{ width: '40px', height: '4px', background: 'var(--brand-500)', marginTop: '0.5rem' }}></div>
         </div>
 

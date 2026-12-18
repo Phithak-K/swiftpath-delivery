@@ -6,6 +6,7 @@ import { Socket } from 'socket.io-client';
 import { toast } from 'react-hot-toast';
 import OrderSkeleton from '@/components/OrderSkeleton';
 import { getCookie } from '@/lib/cookies';
+import { createDemoPodDataUrl } from '@/lib/pod';
 import { createAuthenticatedSocket } from '@/lib/socket';
 import {
   ChatPeer,
@@ -206,7 +207,7 @@ export default function DriverOrderWorkflowPage({ params }: { params: Promise<{ 
         setIsTracking(false);
         setGpsStatus('idle');
         // จำลองรูปถ่ายหลักฐาน POD อัตโนมัติ เพื่อให้ผู้ใช้กด "ปิดเสร็จสิ้นงานส่ง" ได้ทันที
-        setProofImage('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        setProofImage(createDemoPodDataUrl(order.trackingNumber));
         toast.success('จำลองการเดินทางถึงที่หมายแล้ว! ถ่ายรูปหลักฐานพร้อมปิดงานได้เลย ✅', { duration: 4000 });
         return;
       }

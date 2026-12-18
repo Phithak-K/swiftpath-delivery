@@ -255,6 +255,8 @@ export default function RouteOptimizationMap({
     <div
       style={{
         position: 'relative',
+        isolation: 'isolate',
+        zIndex: 0,
         width: '100%',
         height,
         borderRadius: '12px',

@@ -233,7 +233,7 @@ export default function OrderMap({
   }
 
   return (
-    <div style={{ height, width: '100%', borderRadius: '1rem', overflow: 'hidden', border: '1px solid var(--n-150)', position: 'relative', background: '#f4f4f5' }}>
+    <div style={{ height, width: '100%', borderRadius: '1rem', overflow: 'hidden', border: '1px solid var(--n-150)', position: 'relative', isolation: 'isolate', zIndex: 0, background: '#f4f4f5' }}>
       <div ref={mapRef} style={{ width: '100%', height: '100%', position: 'absolute', inset: 0, zIndex: 0 }} />
     </div>
   );

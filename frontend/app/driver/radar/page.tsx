@@ -446,7 +446,7 @@ export default function DriverRadarPage() {
             className="sp-btn-ghost sp-btn-icon" 
             aria-label="รีเฟรชรายการงาน"
           >
-            <RefreshCw size={16} className={ordersValidating ? 'spin' : ''} />
+            <RefreshCw size={16} className={ordersValidating ? 'animate-spin' : ''} />
           </button>
         </div>
 
